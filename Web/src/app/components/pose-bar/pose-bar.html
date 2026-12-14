@@ -1,0 +1,45 @@
+<div id="posebar-wrap" class="bar foldable">
+  <button
+    class="fold-btn"
+    type="button"
+    data-fold="posebar"
+    aria-controls="posebar"
+    [attr.aria-expanded]="!layout.isFolded('posebar')"
+    [title]="foldTitle()"
+    [attr.aria-label]="foldTitle()"
+    (click)="layout.fold('posebar')"
+  >
+    <span class="fold-icon" aria-hidden="true"></span
+    ><span class="fold-label">{{ i18n.t('fold_posebar') }}</span>
+  </button>
+
+  <div id="posebar" class="bar-content" role="group" [attr.aria-label]="i18n.t('poses_label')">
+    @for (pose of poses(); track pose.key) {
+      <button
+        class="btn"
+        type="button"
+        [class.user]="pose.user"
+        [title]="pose.title"
+        [attr.aria-pressed]="playback.activePose() === pose.key"
+        (click)="playback.playPose(pose.key)"
+      >
+        {{ pose.label }}
+      </button>
+    }
+
+    <span class="bar-sep" aria-hidden="true"></span>
+
+    @for (move of moves(); track move.key) {
+      <button
+        class="btn move"
+        type="button"
+        [class.user]="move.user"
+        [title]="move.title"
+        [attr.aria-pressed]="playback.activeMove() === move.key"
+        (click)="playback.playMove(move.key)"
+      >
+        {{ move.label }}
+      </button>
+    }
+  </div>
+</div>

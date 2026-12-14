@@ -17,7 +17,12 @@ Add projects with `dotnet sln BodyMoves.slnx add <path>` rather than hand-editin
 
 Angular 22.3 on Node 26 / npm 11. Scaffolded **zoneless** — there is no `zone.js` dependency and no `polyfills` entry in `angular.json`. Change detection relies on signals; avoid patterns that assume zone-based auto-detection (`setTimeout`-driven view updates, `NgZone.run`). Styles are SCSS; routing lives in `src/app/app.routes.ts`, providers in `src/app/app.config.ts`.
 
-Tests run on **Vitest** (jsdom), not Karma/Jasmine — invoked through `ng test`.
+Tests run on **Vitest** (jsdom), not Karma/Jasmine — invoked through `ng test`. `tsconfig.spec.json` turns strict mode off for the spec files only (the skeleton suites are ported verbatim from the original site's `node --test` suite); app code stays strict.
+
+The app itself is a port of the [kung-fu](https://github.com/degravef/kung-fu) stickboy demo — see `Web/README.md` for its structure. Two rules it depends on:
+
+- **Pure core, Angular shell.** `src/app/core/` (skeleton data, three.js rig, poses, saved-position validation) imports nothing from Angular and is covered by the ported suites. Keep it that way: it is what the tests pin down.
+- **Global styles.** `src/styles.scss` is the original stylesheet, selectors unchanged; the component hosts in between are `display: contents` so `#app > …` and `.panel > .fold-btn` still match. A new component between two styled elements needs the same rule.
 
 Note: npm 11's allow-scripts gate left `esbuild`, `lmdb`, `@parcel/watcher`, and `msgpackr-extract` install scripts unapproved. Builds and tests pass anyway; if a native-binary error appears, run `npm approve-scripts --allow-scripts-pending`.
 
@@ -26,8 +31,7 @@ cd Web
 npm start                      # ng serve
 npm run build                  # ng build
 npm test                       # vitest via ng test
-npx ng test --filter "should render title"   # single test by name
-npx ng test --include "src/app/app.spec.ts" # single spec file
+npx ng test --no-watch --include "src/app/core/kinematics.spec.ts"   # single spec file
 npx ng generate component foo
 ```
 

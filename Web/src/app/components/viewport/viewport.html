@@ -1,0 +1,38 @@
+<div id="viewport" #viewport>
+  <canvas
+    id="canvas"
+    #canvas
+    [class.hot]="!!skeleton.hovered()"
+    [attr.aria-label]="i18n.t('canvas_label')"
+  ></canvas>
+  <div id="labels" #labels aria-hidden="true"></div>
+  <div id="tooltip" #tooltip role="tooltip" hidden></div>
+
+  <button
+    id="fs-toggle"
+    class="btn fs-toggle"
+    type="button"
+    [attr.aria-pressed]="layout.isFullscreen()"
+    [title]="fsTitle()"
+    [attr.aria-label]="fsTitle()"
+    (click)="layout.toggleFullscreen()"
+  >
+    {{ layout.isFullscreen() ? '✕' : '⛶' }}
+  </button>
+
+  @let move = fullscreenMove();
+  @if (move) {
+    <button
+      id="fs-play"
+      class="btn fs-play"
+      type="button"
+      [title]="fsPlayTitle()"
+      [attr.aria-label]="fsPlayTitle()"
+      (click)="move.play()"
+    >
+      ▶ {{ move.label() }}
+    </button>
+  }
+
+  <p id="hint" class="muted">{{ i18n.t('hint') }}</p>
+</div>

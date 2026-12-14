@@ -1,0 +1,88 @@
+<div id="toolbar" class="bar foldable">
+  <button
+    class="fold-btn"
+    type="button"
+    data-fold="toolbar"
+    aria-controls="toolbar-content"
+    [attr.aria-expanded]="!layout.isFolded('toolbar')"
+    [title]="foldTitle()"
+    [attr.aria-label]="foldTitle()"
+    (click)="layout.fold('toolbar')"
+  >
+    <span class="fold-icon" aria-hidden="true"></span
+    ><span class="fold-label">{{ i18n.t('fold_toolbar') }}</span>
+  </button>
+
+  <select
+    id="lang-select"
+    class="btn lang-select"
+    [attr.aria-label]="i18n.t('lang_label')"
+    [title]="i18n.t('lang_label')"
+    [value]="i18n.lang()"
+    (change)="onLang($event)"
+  >
+    @for (lang of i18n.langs; track lang.code) {
+      <option [value]="lang.code" [selected]="lang.code === i18n.lang()">{{ lang.name }}</option>
+    }
+  </select>
+
+  <button
+    id="theme-toggle"
+    class="btn theme-btn"
+    type="button"
+    [attr.aria-label]="i18n.t('theme_aria')"
+    [title]="themeTitle()"
+    (click)="theme.toggle()"
+  >
+    {{ themeText() }}
+  </button>
+
+  <div class="bar-content" id="toolbar-content">
+    <div class="group" role="group" [attr.aria-label]="i18n.t('views_label')" id="views">
+      @for (view of views; track view) {
+        <button class="btn" type="button" (click)="camera.view(view)">
+          {{ i18n.t('view_' + view) }}
+        </button>
+      }
+    </div>
+
+    <div class="group toggles">
+      <label>
+        <input
+          type="checkbox"
+          [checked]="skeleton.showAllLabels()"
+          (change)="skeleton.setShowAllLabels(checked($event))"
+        />
+        <span>{{ i18n.t('toggle_labels') }}</span>
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          [checked]="skeleton.bones()"
+          (change)="skeleton.setBones(checked($event))"
+        />
+        <span>{{ i18n.t('toggle_bones') }}</span>
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          [checked]="skeleton.autoGround()"
+          (change)="skeleton.setAutoGround(checked($event))"
+        />
+        <span>{{ i18n.t('toggle_ground') }}</span>
+      </label>
+    </div>
+
+    <div class="legend" [attr.aria-label]="i18n.t('legend_label')">
+      <span
+        ><i class="dot side-L"></i><span>{{ i18n.t('legend_left') }}</span></span
+      >
+      <span
+        ><i class="dot side-R"></i><span>{{ i18n.t('legend_right') }}</span></span
+      >
+      <span
+        ><i class="dot side-C"></i><span>{{ i18n.t('legend_centre') }}</span></span
+      >
+    </div>
+  </div>
+</div>

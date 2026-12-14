@@ -1,6 +1,15 @@
 <Solution>
-  <Folder Name="/Api/" />
+  <Folder Name="/Ai/">
+    <Project Path="Ai/Ai.csproj" />
+  </Folder>
+  <Folder Name="/Api/">
+    <Project Path="Api/Api.csproj" />
+  </Folder>
   <Folder Name="/Web/">
     <Project Path="Web/Web.csproj" />
+  </Folder>
+  <Folder Name="/_SolutionItems/">
+    <File Path="compose.yaml" />
+    <File Path=".gitignore" />
   </Folder>
 </Solution>

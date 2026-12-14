@@ -3,8 +3,14 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    /* The skeleton / pose specs are ported verbatim from the original site's `node --test` suite:
+       they assert on runtime behaviour, so the strictness that guards the app code is relaxed here. */
+    "strict": false,
+    "noImplicitAny": false,
+    "noPropertyAccessFromIndexSignature": false,
     "types": [
-      "vitest/globals"
+      "vitest/globals",
+      "node"
     ]
   },
   "include": [

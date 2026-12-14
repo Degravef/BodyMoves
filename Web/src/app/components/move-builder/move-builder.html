@@ -1,0 +1,148 @@
+@let edited = editing();
+@if (edited) {
+  <p class="mv-editing">{{ i18n.t('mv_editing', { name: edited.name }) }}</p>
+}
+
+<div class="pos-save">
+  <input
+    type="text"
+    class="pos-name-input"
+    maxlength="60"
+    autocomplete="off"
+    [placeholder]="i18n.t('mv_name_placeholder')"
+    [attr.aria-label]="i18n.t('mv_name_label')"
+    [value]="name()"
+    (input)="onName($event)"
+  />
+</div>
+
+<h3>{{ i18n.t('mv_steps') }}</h3>
+@if (steps().length) {
+  <ol class="mv-steps">
+    @for (step of steps(); track $index; let i = $index, last = $last, first = $first) {
+      <li class="mv-step" [class.missing]="missing(step.pose)">
+        <span class="mv-n">{{ i + 1 }}.</span>
+        <span class="mv-pose" [title]="poseName(step.pose)">{{ poseName(step.pose) }}</span>
+        <span class="mv-time">
+          <input
+            type="number"
+            class="mv-seconds"
+            [min]="duration.min"
+            [max]="duration.max"
+            step="0.05"
+            [value]="step.duration"
+            [attr.aria-label]="i18n.t('mv_duration') + ' (' + (i + 1) + ')'"
+            (input)="setDuration(i, $any($event.target).value)"
+            (change)="setDuration(i, $any($event.target).value)"
+          />
+          <span class="muted">s</span>
+        </span>
+        <button
+          type="button"
+          class="btn mini ghost"
+          [disabled]="first"
+          [title]="i18n.t('mv_up')"
+          [attr.aria-label]="i18n.t('mv_up')"
+          (click)="move(i, -1)"
+        >
+          ↑
+        </button>
+        <button
+          type="button"
+          class="btn mini ghost"
+          [disabled]="last"
+          [title]="i18n.t('mv_down')"
+          [attr.aria-label]="i18n.t('mv_down')"
+          (click)="move(i, 1)"
+        >
+          ↓
+        </button>
+        <button
+          type="button"
+          class="btn mini ghost"
+          [title]="i18n.t('mv_remove')"
+          [attr.aria-label]="i18n.t('mv_remove')"
+          (click)="removeStep(i)"
+        >
+          ✕
+        </button>
+      </li>
+    }
+  </ol>
+} @else {
+  <p class="muted">{{ i18n.t('mv_no_steps') }}</p>
+}
+
+<div class="mv-add">
+  <select
+    class="btn mv-select"
+    [attr.aria-label]="i18n.t('mv_add_pose_label')"
+    [value]="addChoice()"
+    (change)="onChoice($event)"
+  >
+    @for (option of options(); track option.key) {
+      <option [value]="option.key" [selected]="option.key === addChoice()">
+        {{ option.label }}
+      </option>
+    }
+  </select>
+  <button type="button" class="btn" [disabled]="steps().length >= max" (click)="add()">
+    {{ i18n.t('mv_add') }}
+  </button>
+</div>
+
+<div class="mv-actions">
+  <button type="button" class="btn" [disabled]="!steps().length" (click)="preview()">
+    ▶ {{ i18n.t('mv_preview') }}
+  </button>
+  <button type="button" class="btn primary" [disabled]="!steps().length" (click)="save()">
+    {{ saveLabel() }}
+  </button>
+  @if (canClear()) {
+    <button type="button" class="btn ghost" (click)="reset()">{{ i18n.t('mv_new') }}</button>
+  }
+</div>
+
+<h3>{{ i18n.t('mv_yours') }}</h3>
+@if (library.moves().length) {
+  <ul class="pos-list">
+    @for (saved of library.moves(); track saved.id) {
+      <li class="pos-row mv-saved">
+        <span class="pos-name">
+          <span [title]="saved.name">{{ saved.name }}</span>
+          <small class="muted mv-summary" [title]="summary(saved)">{{ summary(saved) }}</small>
+        </span>
+        <span class="pos-actions">
+          <button
+            type="button"
+            class="btn mini"
+            [title]="i18n.t('mv_play_title', { name: saved.name })"
+            [attr.aria-label]="i18n.t('mv_play_title', { name: saved.name })"
+            (click)="play(saved)"
+          >
+            ▶
+          </button>
+          <button
+            type="button"
+            class="btn mini"
+            [title]="i18n.t('mv_edit') + ': ' + saved.name"
+            (click)="edit(saved)"
+          >
+            {{ i18n.t('mv_edit') }}
+          </button>
+          <button
+            type="button"
+            class="btn mini ghost"
+            [title]="i18n.t('pos_delete')"
+            [attr.aria-label]="i18n.t('pos_delete') + ': ' + saved.name"
+            (click)="remove(saved)"
+          >
+            🗑
+          </button>
+        </span>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="muted">{{ i18n.t('mv_none') }}</p>
+}

@@ -1,0 +1,22 @@
+<div
+  id="app"
+  [class.fold-left]="layout.isFolded('left')"
+  [class.fold-right]="layout.isFolded('right')"
+  [class.fold-toolbar]="layout.isFolded('toolbar')"
+  [class.fold-posebar]="layout.isFolded('posebar')"
+>
+  <app-joint-tree />
+
+  <main
+    id="stage"
+    #stage
+    [class.fs]="layout.isFullscreen()"
+    [class.pseudo-fs]="layout.isPseudoFullscreen()"
+  >
+    <app-toolbar />
+    <app-viewport />
+    <app-pose-bar />
+  </main>
+
+  <app-inspector />
+</div>

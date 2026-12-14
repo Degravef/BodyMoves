@@ -1,0 +1,117 @@
+<aside id="tree" class="panel" [attr.aria-label]="i18n.t('joint_list_label')">
+  <button
+    class="fold-btn"
+    type="button"
+    data-fold="left"
+    aria-controls="tree-content"
+    [attr.aria-expanded]="!layout.isFolded('left')"
+    [title]="foldTitle()"
+    [attr.aria-label]="foldTitle()"
+    (click)="layout.fold('left')"
+  >
+    <span class="fold-icon" aria-hidden="true"></span
+    ><span class="fold-label">{{ i18n.t('fold_left') }}</span>
+  </button>
+
+  <div class="panel-content" id="tree-content" #panel>
+    <header class="panel-head" #head>
+      <h1>{{ i18n.t('tree_title') }}</h1>
+      <p class="muted">{{ i18n.t('tree_intro') }}</p>
+      <div class="tabs" role="tablist" [attr.aria-label]="i18n.t('tabs_label')">
+        <button
+          class="tab"
+          role="tab"
+          type="button"
+          [attr.aria-selected]="tab() === 'joints'"
+          [tabIndex]="tab() === 'joints' ? 0 : -1"
+          (click)="tab.set('joints')"
+        >
+          {{ i18n.t('tab_joints') }}
+        </button>
+        <button
+          class="tab"
+          role="tab"
+          type="button"
+          [attr.aria-selected]="tab() === 'positions'"
+          [tabIndex]="tab() === 'positions' ? 0 : -1"
+          (click)="tab.set('positions')"
+        >
+          {{ i18n.t('tab_positions') }}
+        </button>
+      </div>
+      <input
+        id="search"
+        type="search"
+        autocomplete="off"
+        [hidden]="tab() !== 'joints'"
+        [placeholder]="i18n.t('search_placeholder')"
+        [attr.aria-label]="i18n.t('search_label')"
+        [value]="search()"
+        (input)="onSearch($event)"
+      />
+    </header>
+
+    <div id="tree-body" [hidden]="tab() !== 'joints'">
+      @if (noMatch()) {
+        <p class="muted no-match">{{ i18n.t('no_match') }}</p>
+      }
+      @for (group of filtered(); track group.key) {
+        <details
+          [attr.data-key]="group.key"
+          [open]="isOpen(group.key)"
+          (toggle)="onToggle(group.key, $event)"
+        >
+          <summary>
+            {{ group.label }}
+            @if (group.count !== null) {
+              <small>{{ group.count }}</small>
+            }
+          </summary>
+
+          @for (row of group.rows; track row.def.name) {
+            <ng-container
+              [ngTemplateOutlet]="jointRow"
+              [ngTemplateOutletContext]="{ $implicit: row }"
+            />
+          }
+
+          @for (part of group.parts; track part.key) {
+            <details
+              [attr.data-key]="part.key"
+              [open]="isOpen(part.key)"
+              (toggle)="onToggle(part.key, $event)"
+            >
+              <summary>{{ part.label }}</summary>
+              @for (row of part.rows; track row.def.name) {
+                <ng-container
+                  [ngTemplateOutlet]="jointRow"
+                  [ngTemplateOutletContext]="{ $implicit: row }"
+                />
+              }
+            </details>
+          }
+        </details>
+      }
+    </div>
+
+    <app-positions-panel [inactive]="tab() !== 'positions'" />
+  </div>
+</aside>
+
+<ng-template #jointRow let-row>
+  <button
+    class="row"
+    type="button"
+    [attr.data-joint]="row.def.name"
+    [title]="row.title"
+    [class.hover]="skeleton.hovered() === row.def.name"
+    [attr.aria-current]="skeleton.selected() === row.def.name ? 'true' : null"
+    (click)="skeleton.select(row.def.name)"
+    (pointerenter)="skeleton.hover(row.def.name)"
+    (pointerleave)="skeleton.hover(null)"
+  >
+    <i class="dot side-{{ row.def.side }} {{ row.def.kind }}"></i>
+    <span class="row-label" [title]="row.title">{{ row.text }}</span>
+    <code>{{ row.def.name }}</code>
+  </button>
+</ng-template>

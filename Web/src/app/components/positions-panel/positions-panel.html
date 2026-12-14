@@ -1,0 +1,221 @@
+<div id="positions" class="positions" [hidden]="inactive()">
+  <p class="muted pos-intro">{{ intro() }}</p>
+
+  <h3>{{ i18n.t('pos_part_label') }}</h3>
+  <div class="seg" role="group" [attr.aria-label]="i18n.t('pos_part_label')">
+    @for (segment of segments(); track segment.key) {
+      <button
+        class="btn"
+        type="button"
+        [title]="segment.label"
+        [attr.aria-pressed]="part() === segment.key"
+        (click)="part.set(segment.key)"
+      >
+        {{ segment.label }}
+      </button>
+    }
+  </div>
+
+  @if (isMove()) {
+    <app-move-builder />
+  } @else {
+    @if (sided()) {
+      <div class="take">
+        <span class="muted">{{ i18n.t('pos_take_from') }}</span>
+        <div class="seg" role="group" [attr.aria-label]="i18n.t('pos_take_from')">
+          <button
+            class="btn"
+            type="button"
+            [attr.aria-pressed]="takeSide() === 'L'"
+            (click)="takeSide.set('L')"
+          >
+            {{ i18n.t('side_L') }}
+          </button>
+          <button
+            class="btn"
+            type="button"
+            [attr.aria-pressed]="takeSide() === 'R'"
+            (click)="takeSide.set('R')"
+          >
+            {{ i18n.t('side_R') }}
+          </button>
+        </div>
+      </div>
+    }
+
+    <div class="pos-save">
+      <input
+        type="text"
+        class="pos-name-input"
+        maxlength="60"
+        autocomplete="off"
+        [placeholder]="i18n.t('pos_name_placeholder')"
+        [attr.aria-label]="i18n.t('pos_name_label')"
+        [value]="name()"
+        (input)="onName($event)"
+        (keydown.enter)="save()"
+      />
+      <button type="button" class="btn primary" (click)="save()">{{ saveLabel() }}</button>
+    </div>
+
+    <h3>{{ i18n.t('pos_yours') }}</h3>
+    @if (saved().length) {
+      <ul class="pos-list">
+        @for (pos of saved(); track pos.id) {
+          <li class="pos-row">
+            <span class="pos-name" [title]="displayName(pos)">{{ displayName(pos) }}</span>
+            <span class="pos-actions">
+              @if (whole()) {
+                <button
+                  type="button"
+                  class="btn mini"
+                  [title]="i18n.t('pos_play_title', { name: displayName(pos) })"
+                  [attr.aria-label]="i18n.t('pos_play_title', { name: displayName(pos) })"
+                  (click)="play(pos)"
+                >
+                  {{ i18n.t('pos_play') }}
+                </button>
+              } @else if (sided()) {
+                <button
+                  type="button"
+                  class="btn mini"
+                  [title]="applyTitle(pos, 'L')"
+                  [attr.aria-label]="applyTitle(pos, 'L')"
+                  (click)="apply(pos, 'L')"
+                >
+                  {{ i18n.sideLetter('L') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn mini"
+                  [title]="applyTitle(pos, 'R')"
+                  [attr.aria-label]="applyTitle(pos, 'R')"
+                  (click)="apply(pos, 'R')"
+                >
+                  {{ i18n.sideLetter('R') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn mini"
+                  [title]="applyTitle(pos, 'both')"
+                  [attr.aria-label]="applyTitle(pos, 'both')"
+                  (click)="apply(pos, 'both')"
+                >
+                  {{ i18n.sideLetter('L') }}+{{ i18n.sideLetter('R') }}
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="btn mini"
+                  [title]="torsoApplyTitle(pos)"
+                  [attr.aria-label]="torsoApplyTitle(pos)"
+                  (click)="apply(pos, null)"
+                >
+                  {{ i18n.t('pos_apply') }}
+                </button>
+              }
+              <button
+                type="button"
+                class="btn mini ghost"
+                [title]="i18n.t('pos_rename')"
+                [attr.aria-label]="i18n.t('pos_rename') + ': ' + displayName(pos)"
+                (click)="rename(pos)"
+              >
+                ✎
+              </button>
+              <button
+                type="button"
+                class="btn mini ghost"
+                [title]="i18n.t('pos_delete')"
+                [attr.aria-label]="i18n.t('pos_delete') + ': ' + displayName(pos)"
+                (click)="remove(pos)"
+              >
+                🗑
+              </button>
+            </span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="muted">{{ i18n.t(whole() ? 'pos_none_poses' : 'pos_none') }}</p>
+    }
+
+    @if (!whole()) {
+      <h3>{{ i18n.t('pos_builtin') }}</h3>
+      <ul class="pos-list">
+        @for (pos of builtins(); track pos.id) {
+          <li class="pos-row">
+            <span class="pos-name" [title]="displayName(pos)">{{ displayName(pos) }}</span>
+            <span class="pos-actions">
+              @if (sided()) {
+                <button
+                  type="button"
+                  class="btn mini"
+                  [title]="applyTitle(pos, 'L')"
+                  [attr.aria-label]="applyTitle(pos, 'L')"
+                  (click)="apply(pos, 'L')"
+                >
+                  {{ i18n.sideLetter('L') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn mini"
+                  [title]="applyTitle(pos, 'R')"
+                  [attr.aria-label]="applyTitle(pos, 'R')"
+                  (click)="apply(pos, 'R')"
+                >
+                  {{ i18n.sideLetter('R') }}
+                </button>
+                <button
+                  type="button"
+                  class="btn mini"
+                  [title]="applyTitle(pos, 'both')"
+                  [attr.aria-label]="applyTitle(pos, 'both')"
+                  (click)="apply(pos, 'both')"
+                >
+                  {{ i18n.sideLetter('L') }}+{{ i18n.sideLetter('R') }}
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="btn mini"
+                  [title]="torsoApplyTitle(pos)"
+                  [attr.aria-label]="torsoApplyTitle(pos)"
+                  (click)="apply(pos, null)"
+                >
+                  {{ i18n.t('pos_apply') }}
+                </button>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  }
+
+  <div class="pos-io">
+    <button type="button" class="btn" (click)="library.exportFile()">
+      {{ i18n.t('pos_export') }}
+    </button>
+    <button type="button" class="btn" (click)="file.click()">{{ i18n.t('pos_import') }}</button>
+    <input type="file" accept="application/json,.json" hidden #file (change)="onImport($event)" />
+  </div>
+
+  @if (!library.storageOk()) {
+    <p class="muted warn">{{ i18n.t('pos_storage_off') }}</p>
+  }
+
+  <div id="pos-status" class="pos-status" role="status" aria-live="polite">
+    @let status = library.status();
+    @if (status) {
+      <p>{{ status.text }}</p>
+      @if (details().length) {
+        <ul>
+          @for (detail of details(); track $index) {
+            <li>{{ detail }}</li>
+          }
+        </ul>
+      }
+    }
+  </div>
+</div>

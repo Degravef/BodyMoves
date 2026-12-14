@@ -1,1 +1,944 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global stylesheet — ported from the original site, selectors unchanged.
+   The layout is one CSS grid (#app) with flex rows inside, so the Angular component
+   hosts between those elements must not create boxes of their own. */
+app-root,
+app-stickboy-page,
+app-joint-tree,
+app-inspector,
+app-toolbar,
+app-viewport,
+app-pose-bar,
+app-positions-panel,
+app-move-builder {
+  display: contents;
+}
+
+/* The outlet element itself is only an anchor: the routed page is inserted next to it. */
+router-outlet {
+  display: none;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #0b0f1a;
+  --panel: #111729;
+  --panel-2: #182038;
+  --line: #263050;
+  --text: #e6e9f2;
+  --muted: #8f9ab8;
+  --accent: #ffe14d;
+  --L: #38bdf8;
+  --R: #fb923c;
+  --C: #e5e7eb;
+  --tip-bg: rgba(11, 15, 26, 0.94);
+  --tag-bg: rgba(11, 15, 26, 0.72);
+  --sel-row: #2a2f12;
+  --btn-hover: #3a4673;
+  --on-accent: #1b1600;
+  font:
+    14px/1.4 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #eef1f7;
+  --panel: #ffffff;
+  --panel-2: #eef1f8;
+  --line: #d3d9e6;
+  --text: #1a2133;
+  --muted: #5d6882;
+  --accent: #f5b800;
+  --L: #0284c7;
+  --R: #ea580c;
+  --C: #475569;
+  --tip-bg: rgba(255, 255, 255, 0.96);
+  --tag-bg: rgba(255, 255, 255, 0.85);
+  --sel-row: #fff3c4;
+  --btn-hover: #9aa7c4;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+code,
+output,
+#tooltip small {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.muted {
+  color: var(--muted);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Nothing has a fixed size: the side panels are fluid (clamp) and fold into a slim rail. */
+#app {
+  --rail: 40px;
+  --left-w: clamp(210px, 22vw, 320px);
+  --right-w: clamp(230px, 24vw, 340px);
+  display: grid;
+  grid-template-columns: var(--left-w) minmax(0, 1fr) var(--right-w);
+  height: 100%;
+  height: 100dvh;
+  transition: grid-template-columns 0.2s ease;
+}
+#app.fold-left {
+  --left-w: var(--rail);
+}
+#app.fold-right {
+  --right-w: var(--rail);
+}
+
+/* ------------------------------------------------------------- panels */
+/* ---- foldable things: a button + the content it hides */
+.fold-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-2);
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fold-btn:hover {
+  border-color: var(--btn-hover);
+}
+.fold-icon {
+  display: inline-block;
+  width: 1em;
+  text-align: center;
+}
+.fold-btn .fold-icon::before {
+  content: '▾';
+}
+.fold-btn[aria-expanded='false'] .fold-icon::before {
+  content: '▸';
+}
+/* side panels: chevrons point the way the panel will move */
+.fold-btn[data-fold='left'][aria-expanded='true'] .fold-icon::before {
+  content: '‹';
+}
+.fold-btn[data-fold='left'][aria-expanded='false'] .fold-icon::before {
+  content: '›';
+}
+.fold-btn[data-fold='right'][aria-expanded='true'] .fold-icon::before {
+  content: '›';
+}
+.fold-btn[data-fold='right'][aria-expanded='false'] .fold-icon::before {
+  content: '‹';
+}
+
+.panel {
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 0 solid var(--line);
+}
+#tree {
+  border-right-width: 1px;
+}
+#inspector {
+  border-left-width: 1px;
+}
+.panel > .fold-btn {
+  margin: 8px;
+  align-self: stretch;
+  justify-content: flex-start;
+}
+.panel-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+#inspector-content {
+  padding: 4px 16px 16px;
+}
+/* folded: only a slim rail with the button, label written vertically */
+#app.fold-left #tree .panel-content,
+#app.fold-right #inspector .panel-content {
+  display: none;
+}
+#app.fold-left #tree > .fold-btn,
+#app.fold-right #inspector > .fold-btn {
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 8px 4px;
+}
+#app.fold-left #tree .fold-label,
+#app.fold-right #inspector .fold-label {
+  writing-mode: vertical-rl;
+}
+
+.panel-head {
+  padding: 8px 14px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.panel-head h1 {
+  font-size: 18px;
+}
+.panel-head p {
+  margin: 4px 0 10px;
+  font-size: 12px;
+}
+
+input[type='search'] {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+/* -------------------------------------------------------------- tree */
+details {
+  border-bottom: 1px solid var(--line);
+}
+details details {
+  border: 0;
+  margin-left: 10px;
+}
+summary {
+  cursor: pointer;
+  padding: 9px 14px;
+  font-weight: 600;
+  font-size: 13px;
+  list-style-position: inside;
+  user-select: none;
+}
+details details > summary {
+  padding: 6px 10px;
+  font-weight: 500;
+  color: var(--muted);
+}
+summary small {
+  color: var(--muted);
+  font-weight: 400;
+  margin-left: 4px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 14px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.row[hidden] {
+  display: none;
+}
+.row:hover,
+.row.hover {
+  background: var(--panel-2);
+}
+.row[aria-current='true'] {
+  background: var(--sel-row);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.row-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.no-match {
+  padding: 14px;
+}
+
+/* ---- tabs + positions */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 10px;
+}
+.tab {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-2);
+  cursor: pointer;
+  font-size: 13px;
+}
+.tab[aria-selected='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.positions {
+  padding: 12px 14px 20px;
+}
+.positions h3 {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 14px 0 6px;
+}
+.pos-intro {
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.take {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.pos-save {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.pos-name-input {
+  flex: 1 1 8rem;
+  min-width: 0;
+  padding: 6px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.btn.primary {
+  border-color: var(--accent);
+}
+.btn.mini {
+  padding: 2px 7px;
+  font-size: 12px;
+}
+.btn.ghost {
+  background: none;
+}
+.pos-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pos-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pos-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pos-actions {
+  display: flex;
+  gap: 3px;
+  flex: none;
+}
+.mv-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mv-step {
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 1fr) auto auto auto auto;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.mv-step.missing .mv-pose {
+  color: var(--R);
+  font-style: italic;
+}
+.mv-n {
+  color: var(--muted);
+  text-align: right;
+}
+.mv-pose {
+  overflow-wrap: anywhere;
+}
+.mv-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.mv-seconds {
+  width: 4.2em;
+  padding: 2px 4px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.mv-add {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.mv-select {
+  flex: 1;
+  min-width: 0;
+}
+.mv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.mv-editing {
+  margin: 8px 0 0;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.mv-summary {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 14rem;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.pos-io {
+  display: flex;
+  gap: 6px;
+  margin-top: 16px;
+}
+.pos-status {
+  margin-top: 12px;
+  font-size: 12px;
+}
+.pos-status ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+}
+.warn {
+  color: var(--R);
+  font-size: 12px;
+  margin-top: 10px;
+}
+.row code {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--C);
+}
+.dot.side-L {
+  background: var(--L);
+}
+.dot.side-R {
+  background: var(--R);
+}
+.dot.side-C {
+  background: var(--C);
+}
+.dot.end {
+  width: 7px;
+  height: 7px;
+  margin: 0 1.5px;
+}
+
+/* ------------------------------------------------------------- stage */
+#stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+}
+#viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+#canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+#canvas.hot {
+  cursor: pointer;
+}
+#labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font:
+    10.5px/1.3 ui-monospace,
+    Menlo,
+    monospace;
+  color: var(--text);
+  background: var(--tag-bg);
+  will-change: transform;
+}
+.tag.sel {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+#tooltip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  padding: 5px 9px;
+  border-radius: 6px;
+  pointer-events: none;
+  background: var(--tip-bg);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  white-space: nowrap;
+  will-change: transform;
+}
+#tooltip b {
+  display: block;
+  font-weight: 600;
+}
+#tooltip small {
+  color: var(--muted);
+}
+#tooltip[hidden] {
+  display: none;
+}
+
+.bar {
+  background: var(--panel);
+  border: 0 solid var(--line);
+  padding: 7px 12px;
+}
+.bar.foldable {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.bar.foldable > .bar-content {
+  display: contents;
+} /* children flow with the button, wrapping as needed */
+#posebar.bar-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+#toolbar {
+  border-bottom-width: 1px;
+}
+#posebar-wrap {
+  border-top-width: 1px;
+}
+#app.fold-toolbar #toolbar .bar-content,
+#app.fold-posebar #posebar {
+  display: none;
+}
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.toggles {
+  gap: 4px 14px;
+}
+.toggles label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+  font-size: 13px;
+}
+.theme-btn {
+  margin-left: 4px;
+}
+.lang-select {
+  padding: 4px 6px;
+  max-width: 11rem;
+}
+.legend {
+  margin-left: auto;
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.btn {
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  cursor: pointer;
+  font-size: 13px;
+}
+.btn:hover {
+  border-color: var(--btn-hover);
+}
+.bar-sep {
+  width: 1px;
+  align-self: stretch;
+  background: var(--line);
+  margin: 0 4px;
+}
+.btn.move {
+  border-color: var(--accent);
+}
+.btn.user {
+  border-style: dashed;
+}
+.btn.move.user {
+  border-color: var(--accent);
+}
+.btn[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+/* ---- fullscreen view */
+.fs-toggle {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  font-size: 1.1rem;
+  line-height: 1;
+  opacity: 0.85;
+}
+.fs-toggle:hover,
+.fs-toggle:focus-visible {
+  opacity: 1;
+}
+.fs-play {
+  position: absolute;
+  left: 50%;
+  bottom: 2.4rem;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1rem;
+  font-weight: 700;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  max-width: calc(100% - 1.5rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fs-play[hidden] {
+  display: none;
+}
+#stage.fs #toolbar {
+  display: none;
+}
+/* fullscreen: the 3D view takes whatever the pose bar leaves, on any screen size */
+#stage.fs {
+  height: 100dvh;
+  width: 100%;
+}
+#stage.fs #viewport {
+  flex: 1;
+  height: auto;
+}
+#stage.pseudo-fs {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  height: 100dvh;
+  width: 100%;
+}
+#hint {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 12px;
+  pointer-events: none;
+  padding: 0 12px;
+}
+
+/* --------------------------------------------------------- inspector */
+#inspector h2 {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+#inspector .code {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+#inspector .badge {
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+#inspector section {
+  margin-top: 16px;
+}
+#inspector h3 {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  align-items: center;
+  font-size: 12px;
+}
+.crumbs .sep {
+  color: var(--muted);
+  margin: 0 3px;
+}
+.link {
+  border: 0;
+  background: none;
+  padding: 1px 2px;
+  color: var(--L);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-size: 12px;
+}
+.link.current {
+  color: var(--text);
+  text-decoration: none;
+  cursor: default;
+  font-weight: 600;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.channel {
+  margin-bottom: 12px;
+}
+.channel label {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 2px;
+  user-select: none;
+}
+.channel label b {
+  font-family: ui-monospace, Menlo, monospace;
+  color: var(--text);
+  opacity: 0.75;
+  margin-right: 6px;
+}
+.channel .ctl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px auto;
+  gap: 8px;
+  align-items: center;
+}
+.channel .range {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+.channel.free .range {
+  color: var(--R);
+}
+.lock {
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  border-radius: 6px;
+  padding: 1px 5px;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.lock[aria-pressed='true'] {
+  border-color: var(--R);
+}
+.channel output {
+  text-align: right;
+  font-size: 12px;
+}
+input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.readout {
+  font-size: 12px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+}
+.readout dt {
+  color: var(--muted);
+}
+.readout dd {
+  margin: 0;
+  font-family: ui-monospace, Menlo, monospace;
+}
+.empty {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.empty ul {
+  padding-left: 18px;
+}
+
+/* ------------------------------------------------------- small screens */
+/* Stacked, nothing pinned: the 3D view first, then each panel as a foldable section (folded by default, see layout.js). */
+@media (max-width: 899px) {
+  html,
+  body {
+    height: auto;
+  }
+  #app {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    transition: none;
+  }
+  /* The 3D view has its own height; the toolbar and pose bar sit around it instead of eating into it. */
+  #stage {
+    order: -1;
+    flex: none;
+    height: auto;
+  }
+  #viewport {
+    flex: none;
+    height: clamp(300px, 62dvh, 720px);
+  }
+  #posebar.bar-content {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+  #posebar .btn {
+    flex: none;
+    white-space: nowrap;
+  }
+  .panel {
+    overflow: visible;
+    border-width: 1px 0 0;
+  }
+  .panel > .fold-btn {
+    align-self: flex-start;
+  }
+  .panel-content {
+    flex: none;
+    max-height: 60dvh;
+  }
+  #app.fold-left #tree > .fold-btn,
+  #app.fold-right #inspector > .fold-btn {
+    flex: none;
+    flex-direction: row;
+    padding: 5px 9px;
+  }
+  #app.fold-left #tree .fold-label,
+  #app.fold-right #inspector .fold-label {
+    writing-mode: horizontal-tb;
+  }
+  .fold-btn[data-fold='left'] .fold-icon::before,
+  .fold-btn[data-fold='right'] .fold-icon::before {
+    content: '▾';
+  }
+  .fold-btn[data-fold='left'][aria-expanded='false'] .fold-icon::before,
+  .fold-btn[data-fold='right'][aria-expanded='false'] .fold-icon::before {
+    content: '▸';
+  }
+  #hint {
+    display: none;
+  }
+}
