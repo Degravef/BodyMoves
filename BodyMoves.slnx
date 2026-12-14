@@ -19,6 +19,7 @@
   </Folder>
   <Folder Name="/_SolutionItems/">
     <File Path="compose.yaml" />
+    <File Path="compose.override.yaml" />
     <File Path=".gitignore" />
   </Folder>
 </Solution>

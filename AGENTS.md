@@ -38,7 +38,25 @@ dotnet run --project Web/Web.csproj
 dotnet format
 ```
 
-The API needs the database up:
+## Dev mode in Docker
+
+`compose.override.yaml` is merged into `compose.yaml` automatically, so one command brings up the
+whole stack — Postgres, the API under `dotnet watch`, and the Angular dev server — with both the
+`Api/`/`Bll/`/`Dal/`/`Core/` sources and `Web/` bind-mounted, so an edit on the host reloads inside
+the container:
+
+```bash
+docker compose up --build        # http://localhost:4200 SPA · :5210 API · :5432 Postgres
+docker compose -f compose.yaml up   # base file alone: built image, no dev wiring
+```
+
+A one-shot `migrate` service runs `dotnet ef database update` and has to exit 0 before `api` starts,
+so a clean checkout works on the first `up`. The containers keep their own `bin/obj` and
+`node_modules` in anonymous/named volumes — the host's are built for macOS and would break the Linux
+containers. `Web/proxy.conf.docker.json` points `/api` at the `api` service; `Web/proxy.conf.json`
+still points at `http://localhost:5210` for the host-side `npm start` flow.
+
+Running the API on the host instead needs the database up:
 
 ```bash
 docker compose up -d db                 # Postgres 18 on localhost:5432

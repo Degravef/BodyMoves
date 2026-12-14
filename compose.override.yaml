@@ -1,0 +1,111 @@
+# Dev mode. Compose merges this into compose.yaml on its own, so `docker compose up` brings up the
+# whole stack — Postgres, the API under `dotnet watch`, and the Angular dev server — while
+# compose.yaml on its own stays the plain built-image definition
+# (`docker compose -f compose.yaml up` still gives you that).
+#
+# http://localhost:4200  the SPA, proxying /api to the api container
+# http://localhost:5210  the API directly (OpenAPI at /openapi/v1.json)
+# localhost:5432         Postgres, still published so dotnet-ef runs from the host
+#
+# The "migrate" service applies EF migrations before the API starts, so a clean checkout works on
+# the first `up`. Running it from the host instead stays possible — db is published on 5432:
+#   dotnet ef database update -p Dal/Dal.csproj -s Api/Api.csproj
+services:
+  # One-shot: runs to completion on every `up`, and is a no-op once the schema is current.
+  migrate:
+    image: bodymoves-api-dev
+    build:
+      context: .
+      dockerfile: Api/Dockerfile.dev
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__BodyMoves: "Host=db;Port=5432;Database=bodymoves;Username=bodymoves;Password=bodymoves"
+    entrypoint:
+      - dotnet
+      - ef
+      - database
+      - update
+      - --project
+      - /src/Dal/Dal.csproj
+      - --startup-project
+      - /src/Api/Api.csproj
+    volumes:
+      - ./Api:/src/Api
+      - ./Bll:/src/Bll
+      - ./Dal:/src/Dal
+      - ./Core:/src/Core
+      - /src/Api/bin
+      - /src/Api/obj
+      - /src/Bll/bin
+      - /src/Bll/obj
+      - /src/Dal/bin
+      - /src/Dal/obj
+      - /src/Core/bin
+      - /src/Core/obj
+
+  api:
+    image: bodymoves-api-dev
+    build:
+      dockerfile: Api/Dockerfile.dev
+    environment:
+      # Program.cs only maps OpenAPI — and skips UseHttpsRedirection — outside Production.
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      # Bind mounts on Docker Desktop do not forward inotify reliably; poll instead.
+      DOTNET_USE_POLLING_FILE_WATCHER: "true"
+      DOTNET_WATCH_RESTART_ON_RUDE_EDIT: "true"
+    ports:
+      - "5210:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      # The four projects Api builds from, so an edit on the host restarts the container's app.
+      - ./Api:/src/Api
+      - ./Bll:/src/Bll
+      - ./Dal:/src/Dal
+      - ./Core:/src/Core
+      # The host's bin/obj are macOS build output; anonymous volumes keep them out of the
+      # container's and let each keep its own.
+      - /src/Api/bin
+      - /src/Api/obj
+      - /src/Bll/bin
+      - /src/Bll/obj
+      - /src/Dal/bin
+      - /src/Dal/obj
+      - /src/Core/bin
+      - /src/Core/obj
+
+  web:
+    image: node:26-alpine
+    container_name: bodymoves-web
+    working_dir: /app
+    depends_on:
+      - api
+    ports:
+      - "4200:4200"
+    environment:
+      # Same reason as the API's polling watcher.
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./Web:/app
+      # The host's node_modules holds darwin-arm64 binaries (esbuild, lmdb); the container
+      # installs its own linux build into this volume instead.
+      - web-node-modules:/app/node_modules
+      - web-npm-cache:/root/.npm
+      - /app/.angular
+    # `npm start` is pinned to --host 127.0.0.1, which a published port cannot reach, so serve
+    # directly. proxy.conf.docker.json points /api at the api service instead of localhost:5210.
+    # List form on purpose: a folded scalar here loses every argument past the first line.
+    command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && exec npx ng serve --host 0.0.0.0 --port 4200 --proxy-config proxy.conf.docker.json --poll 2000
+
+volumes:
+  web-node-modules:
+  web-npm-cache:

@@ -1,0 +1,28 @@
+# Dev image for `docker compose up`: the SDK, not the runtime, so `dotnet watch` can rebuild the
+# API in place when compose.override.yaml mounts the tier sources over /src.
+FROM mcr.microsoft.com/dotnet/sdk:10.0
+WORKDIR /src
+
+# Same restore graph as Api/Dockerfile — warming it here keeps container start-up to a build.
+COPY ["Api/Api.csproj", "Api/"]
+COPY ["Bll/Bll.csproj", "Bll/"]
+COPY ["Dal/Dal.csproj", "Dal/"]
+COPY ["Core/Core.csproj", "Core/"]
+RUN dotnet restore "Api/Api.csproj"
+
+COPY Api/ Api/
+COPY Bll/ Bll/
+COPY Dal/ Dal/
+COPY Core/ Core/
+
+# The compose "migrate" service shells out to this; the api service ignores it.
+# Pinned to the Microsoft.EntityFrameworkCore.Design version in Api.csproj — keep the two in step.
+RUN dotnet tool install --global dotnet-ef --version 10.0.11
+ENV PATH="$PATH:/root/.dotnet/tools"
+
+WORKDIR /src/Api
+EXPOSE 8080
+
+# --no-launch-profile: launchSettings.json binds http://localhost:5210, which inside the container
+# would only answer to the container itself. ASPNETCORE_URLS in compose takes over instead.
+ENTRYPOINT ["dotnet", "watch", "run", "--no-launch-profile", "--non-interactive"]
