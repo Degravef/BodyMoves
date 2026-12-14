@@ -1,1 +1,6 @@
-<Solution />
+<Solution>
+  <Folder Name="/Api/" />
+  <Folder Name="/Web/">
+    <Project Path="Web/Web.csproj" />
+  </Folder>
+</Solution>
