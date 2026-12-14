@@ -201,8 +201,8 @@
     <input type="file" accept="application/json,.json" hidden #file (change)="onImport($event)" />
   </div>
 
-  @if (!library.storageOk()) {
-    <p class="muted warn">{{ i18n.t('pos_storage_off') }}</p>
+  @if (!library.apiOk()) {
+    <p class="muted warn">{{ i18n.t('pos_api_off') }}</p>
   }
 
   <div id="pos-status" class="pos-status" role="status" aria-live="polite">

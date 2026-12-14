@@ -4,21 +4,27 @@ Solution-wide rules only. Everything project-specific lives next to the project 
 
 | Where you are working | Read |
 | --- | --- |
-| `Api/`, or any backend tier (`Core/`, `Dal/`, `Bll/`) | [`Api/AGENTS.md`](Api/AGENTS.md) → `Api/docs/*.md` |
+| `Api/` | [`Api/AGENTS.md`](Api/AGENTS.md) → `Api/docs/*.md` |
+| `Core/` · `Dal/` · `Bll/` | that tier's own [`Core/AGENTS.md`](Core/AGENTS.md) · [`Dal/AGENTS.md`](Dal/AGENTS.md) · [`Bll/AGENTS.md`](Bll/AGENTS.md), plus `Api/AGENTS.md` for the cross-tier rules |
 | `Ai/` | [`Ai/AGENTS.md`](Ai/AGENTS.md) |
 | `Web/` | [`Web/AGENTS.md`](Web/AGENTS.md) (Angular v22 rules + the repo-specific block at the end) |
 
-In short: the backend is **3-tier + Core** (`Api → Bll → Dal → Core`, one-way, `Core` depends on nothing), auth is **ASP.NET Core Identity**, EF mapping is **`IEntityTypeConfiguration<T>`** only, validation is **FluentValidation** only. The reasoning and the edge cases are in `Api/docs/`.
+In short: the backend is **3-tier + Core** (`Api → Bll → Dal → Core`, one-way, `Core` depends on nothing), auth is **ASP.NET Core Identity**, EF mapping is **`IEntityTypeConfiguration<T>`** only, validation is **FluentValidation** only. The reasoning and the edge cases are in `Api/docs/` and in each tier's own `AGENTS.md`.
+
+The saved entries of the Positions tab live in Postgres (the `db` service of `compose.yaml`), one table per kind — `positions` carries the body part, `poses` the root offset, `moves` the steps; the entry itself is a `jsonb` column in each. The SPA reads them through `GET /api/library` and writes them back one entry at a time.
 
 ## Layout
 
 `BodyMoves.slnx` (XML solution format, **not** classic `.sln`) declares one solution folder per project, plus `/_SolutionItems/` for `compose.yaml` and `.gitignore`:
 
 - `/Api/` — `Api.csproj` (net10.0, `Microsoft.NET.Sdk.Web`), the HTTP entry point and composition root.
+- `/Bll/` — `Bll.csproj` (net10.0), services and FluentValidation validators.
+- `/Core/` — `Core.csproj` (net10.0), entities, DTOs, interfaces; no packages, no project references.
+- `/Dal/` — `Dal.csproj` (net10.0), the `DbContext`, the fluent configurations, the repositories and `Migrations/`.
 - `/Ai/` — `Ai.csproj` (net10.0 class library), empty so far.
 - `/Web/` — holds **both** `Web.csproj` (net10.0) and an Angular 22 SPA at the same directory level. `package.json`, `angular.json` and `src/` sit next to the csproj.
 
-`Core/`, `Dal/` and `Bll/` do not exist yet; when created they go in flat folders at the repository root, matching the convention above. See [`Api/docs/adding-tiers.md`](Api/docs/adding-tiers.md).
+See [`Api/docs/adding-tiers.md`](Api/docs/adding-tiers.md) for how the tier projects were created.
 
 Add projects with `dotnet sln BodyMoves.slnx add <path>` rather than hand-editing the slnx.
 
@@ -30,6 +36,14 @@ dotnet test
 dotnet run --project Api/Api.csproj
 dotnet run --project Web/Web.csproj
 dotnet format
+```
+
+The API needs the database up:
+
+```bash
+docker compose up -d db                 # Postgres 18 on localhost:5432
+export DOTNET_ROOT=~/.dotnet DOTNET_ROLL_FORWARD=LatestMajor   # dotnet-ef needs both on this machine
+dotnet ef database update -p Dal/Dal.csproj -s Api/Api.csproj
 ```
 
 The SDK in use is a .NET 11 preview (`dotnet --version` → 11.0.100-preview.5); builds emit NETSDK1057 as a result.

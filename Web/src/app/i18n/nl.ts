@@ -99,8 +99,8 @@ export const nl: Dict = {
     pos_import_skipped: '{n} item(s) overgeslagen:',
     pos_import_clamped: '{n} waarde(n) teruggebracht binnen de gewrichtsgrenzen.',
     pos_import_empty: 'Het bestand bevat geen geldige posities.',
-    pos_storage_off:
-      'Je browser blokkeert opslag: posities blijven alleen bewaard tot je deze pagina sluit. Gebruik Exporteren om ze te bewaren.',
+    pos_api_off:
+      'De BodyMoves-server antwoordt niet: posities blijven alleen bewaard tot je deze pagina sluit. Gebruik Exporteren om ze te bewaren.',
     part_pose: 'Hele houding',
     pos_pose_intro:
       'Sla de hele huidige houding op. Ze verschijnt ook als ★-knop in de balk onderaan de pagina.',

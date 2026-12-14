@@ -103,8 +103,8 @@ export const en: Dict = {
     pos_import_skipped: '{n} item(s) skipped:',
     pos_import_clamped: '{n} value(s) were clamped to joint limits.',
     pos_import_empty: 'The file contains no valid positions.',
-    pos_storage_off:
-      'Your browser blocks storage: positions are kept only until you close this page. Use Export to keep them.',
+    pos_api_off:
+      'The BodyMoves server is not answering: positions are kept only until you close this page. Use Export to keep them.',
     part_pose: 'Whole pose',
     pos_pose_intro:
       'Save the whole current pose. It also appears as a ★ button in the bar at the bottom of the page.',

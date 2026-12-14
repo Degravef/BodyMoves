@@ -1,0 +1,54 @@
+using Core.Constants;
+using Core.Dtos;
+using Core.Interfaces;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Api.Controllers;
+
+/// <summary>
+/// Saved positions of one body part — what the Positions tab lists under hand, arm, leg, foot and
+/// torso. The app's read-only built-ins are not here: they ship with the SPA.
+/// </summary>
+[ApiController]
+[Route("api/[controller]")]
+public class PositionsController(IPositionService positions) : ControllerBase
+{
+    /// <summary>Every saved position, or only those of one body part.</summary>
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyList<PositionDto>>> GetAll(
+        [FromQuery] string? part,
+        CancellationToken ct)
+    {
+        if (part is not null && !BodyParts.IsValid(part))
+            return BadRequest(new ProblemDetails
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Unknown body part",
+                Detail = $"'part' must be one of: {string.Join(", ", BodyParts.All)}.",
+            });
+
+        return Ok(await positions.GetAllAsync(part, ct));
+    }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<PositionDto>> Get(string id, CancellationToken ct) =>
+        await positions.GetAsync(id, ct) is { } position ? Ok(position) : NotFound();
+
+    [HttpPost]
+    public async Task<ActionResult<PositionDto>> Create(SavePositionDto dto, CancellationToken ct)
+    {
+        var created = await positions.CreateAsync(dto, ct);
+        return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+    }
+
+    [HttpPut("{id}")]
+    public async Task<ActionResult<PositionDto>> Update(string id, SavePositionDto dto, CancellationToken ct) =>
+        Ok(await positions.UpdateAsync(id, dto, ct));
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(string id, CancellationToken ct)
+    {
+        await positions.DeleteAsync(id, ct);
+        return NoContent();
+    }
+}

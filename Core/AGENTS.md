@@ -1,0 +1,37 @@
+# `Core/` — no dependencies, at all
+
+`Core.csproj` carries **zero** `PackageReference` and **zero** `ProjectReference`. It compiles against the BCL and nothing more. That is the invariant everything else is arranged around; if a change to `Core` needs a package, the change belongs in another tier.
+
+Core contains only:
+
+- **entities** — plain classes, POCOs, no attributes, no EF/Identity/serialization types
+- **enums**
+- **interfaces** — repository and service contracts, implemented in `Dal` / `Bll`
+- **DTOs** — the shapes crossing tier boundaries and the wire
+- **constants**
+- **exceptions** — domain exceptions the upper tiers translate into HTTP results
+
+No `DbContext`, no `IdentityUser`, no `[Required]`, no `[JsonPropertyName]`, no FluentValidation validators, no `IServiceCollection` extensions. Those all drag packages in.
+
+The two rules that keep this true in practice are fluent EF mapping (see `data-access.md`) and FluentValidation (see `validation.md`) — both exist so no attribute from another package ever lands on a Core type.
+
+## This project
+
+`Core.csproj` — net10.0 class library, no packages, no project references.
+
+| Folder | Holds |
+| --- | --- |
+| `Constants/` | `BodyParts` (hand, arm, leg, foot, torso) and `LibraryFormat` (the `kungfu-positions` envelope and its limits) |
+| `Entities/` | `Position`, `Pose`, `Move` — the rows of the three tables |
+| `Dtos/` | the wire shapes, plus `LibraryDto` (the three lists under one envelope) |
+| `Interfaces/` | one repository and one service contract per entity, plus `ILibraryService` |
+| `Exceptions/` | `NotFoundException`, `ConflictException` — turned into 404 / 409 by `Api` |
+
+The `jsonb` payloads are modelled twice on purpose: entities carry the raw JSON **text** (a `string`, so
+`Core` needs no serializer), DTOs carry a `JsonElement` so the API emits real JSON rather than an escaped
+string. `System.Text.Json` ships in the BCL, so neither breaks the no-packages rule. `Bll/Json.cs` is the
+only place that converts between the two.
+
+Entry ids are the ones the SPA generates (`user:…`). They are the primary keys, so re-importing an
+exported file updates the same rows instead of duplicating them; `builtin:` ids are reserved for the
+app's read-only entries and are rejected.

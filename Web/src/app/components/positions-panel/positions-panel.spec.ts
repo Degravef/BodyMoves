@@ -1,11 +1,16 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import assert from 'node:assert/strict';
+import { emptyWire } from '../../services/library-api.spec-data';
 import { LibraryStore } from '../../services/library-store';
 import { SkeletonStore } from '../../services/skeleton-store';
 import { PositionsPanel } from './positions-panel';
 
+/** Create the panel and answer the start-up GET the store fires, so it begins empty. */
 async function render() {
   const fixture = TestBed.createComponent(PositionsPanel);
+  TestBed.inject(HttpTestingController).expectOne('/api/library').flush(emptyWire());
   await fixture.whenStable();
   return fixture;
 }
@@ -20,7 +25,19 @@ const savedNames = (el: HTMLElement) =>
   );
 
 describe('positions tab', () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    }),
+  );
+
+  // The panel saves optimistically: the request it fires afterwards is answered here, not awaited
+  // by the assertions above.
+  afterEach(() => {
+    const http = TestBed.inject(HttpTestingController);
+    for (const pending of http.match(() => true)) pending.flush({});
+    http.verify();
+  });
 
   it('offers the whole pose, moves and every body part', async () => {
     const fixture = await render();

@@ -1,0 +1,124 @@
+import { HttpClient } from '@angular/common/http';
+import { Service, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '../../environments/environment';
+import {
+  Library,
+  ListKey,
+  PARTS,
+  Part,
+  StoredMove,
+  StoredPose,
+  StoredPosition,
+  emptyLibrary,
+} from '../core/positions';
+import { ChannelValues, RootOffset } from '../core/stickboy';
+import { MoveStep } from '../core/poses';
+
+/**
+ * The saved entries of the Positions tab, in the BodyMoves API.
+ *
+ * The API stores each kind in its own table (`positions` carries the body part, `poses` the root
+ * offset, `moves` the steps) and calls the user's text `description`; the app calls it `name`. That
+ * one rename is the only difference between the wire shapes and the `Library` the app works with, so
+ * the translation lives here and nowhere else.
+ */
+
+interface PositionWire {
+  id: string;
+  part: Part;
+  description: string;
+  joints: Record<string, ChannelValues>;
+}
+interface PoseWire {
+  id: string;
+  description: string;
+  joints: Record<string, ChannelValues>;
+  root: RootOffset;
+}
+interface MoveWire {
+  id: string;
+  description: string;
+  steps: MoveStep[];
+}
+interface LibraryWire {
+  format: string;
+  version: number;
+  positions: Record<Part, PositionWire[]>;
+  poses: PoseWire[];
+  moves: MoveWire[];
+}
+
+/** Which endpoint a list lives behind. */
+const PATH: Record<ListKey, string> = {
+  hand: 'positions',
+  arm: 'positions',
+  leg: 'positions',
+  foot: 'positions',
+  torso: 'positions',
+  pose: 'poses',
+  move: 'moves',
+};
+
+@Service()
+export class LibraryApi {
+  private readonly http = inject(HttpClient);
+
+  private url(path: string) {
+    return `${environment.apiBaseUrl}/${path}`;
+  }
+
+  /** The body to send for an entry of `key` — the shape its table expects. */
+  private body(key: ListKey, entry: StoredPosition | StoredPose | StoredMove) {
+    const common = { id: entry.id, description: entry.name };
+    if (key === 'move') return { ...common, steps: (entry as StoredMove).steps };
+    if (key === 'pose')
+      return {
+        ...common,
+        joints: (entry as StoredPose).joints,
+        root: (entry as StoredPose).root,
+      };
+    return { ...common, part: key, joints: (entry as StoredPosition).joints };
+  }
+
+  /** Everything at once — what the store loads on start-up. */
+  async load(): Promise<Library> {
+    const wire = await firstValueFrom(this.http.get<LibraryWire>(this.url('library')));
+    const lib = emptyLibrary();
+    lib.format = wire.format;
+    lib.version = wire.version;
+    for (const part of PARTS)
+      lib.positions[part] = (wire.positions?.[part] ?? []).map(
+        ({ id, description, joints }): StoredPosition => ({ id, name: description, joints }),
+      );
+    lib.poses = (wire.poses ?? []).map(({ id, description, joints, root }): StoredPose => ({
+      id,
+      name: description,
+      joints,
+      root,
+    }));
+    lib.moves = (wire.moves ?? []).map(({ id, description, steps }): StoredMove => ({
+      id,
+      name: description,
+      steps,
+    }));
+    return lib;
+  }
+
+  create(key: ListKey, entry: StoredPosition | StoredPose | StoredMove): Promise<unknown> {
+    return firstValueFrom(this.http.post(this.url(PATH[key]), this.body(key, entry)));
+  }
+
+  update(key: ListKey, entry: StoredPosition | StoredPose | StoredMove): Promise<unknown> {
+    return firstValueFrom(
+      this.http.put(
+        `${this.url(PATH[key])}/${encodeURIComponent(entry.id)}`,
+        this.body(key, entry),
+      ),
+    );
+  }
+
+  remove(key: ListKey, id: string): Promise<unknown> {
+    return firstValueFrom(this.http.delete(`${this.url(PATH[key])}/${encodeURIComponent(id)}`));
+  }
+}

@@ -2,6 +2,7 @@ import { Service, computed, inject, signal } from '@angular/core';
 import {
   Library,
   ListKey,
+  PARTS,
   Part,
   SIDED,
   StoredMove,
@@ -16,7 +17,6 @@ import {
   captureWholePose,
   countPositions,
   emptyLibrary,
-  loadLibrary,
   mergeLibrary,
   movesUsing,
   parseLibrary,
@@ -27,9 +27,9 @@ import {
 } from '../core/positions';
 import { MoveStep } from '../core/poses';
 import { I18n } from '../i18n/i18n';
+import { LibraryApi } from './library-api';
 import { SkeletonStore } from './skeleton-store';
 
-const STORAGE_KEY = 'kungfu.positions';
 export const FILE_NAME = 'kungfu-positions.json';
 
 export interface Status {
@@ -38,19 +38,25 @@ export interface Status {
 }
 
 /**
- * The user's saved positions, whole poses and moves: kept in localStorage, built-ins are read-only.
+ * The user's saved positions, whole poses and moves: kept in Postgres behind the BodyMoves API
+ * (`LibraryApi`), with built-ins staying read-only and client-side.
  *
- * The library is a plain object mutated by the pure functions in core/positions.ts; `revision`
- * is bumped after every change so the templates that read it re-render.
+ * The library is loaded once on start-up and then held in memory, so everything the views read stays
+ * synchronous: a change is applied to the in-memory object by the pure functions in
+ * core/positions.ts, `revision` is bumped so the templates re-render, and the matching request is
+ * sent afterwards. If that request fails, `apiOk` goes false and the panel warns that the entry is
+ * only on this page — the same contract the old localStorage version had when storage was blocked.
  */
 @Service()
 export class LibraryStore {
   private readonly skel = inject(SkeletonStore);
   private readonly i18n = inject(I18n);
+  private readonly api = inject(LibraryApi);
 
   private lib: Library = emptyLibrary();
   private readonly revision = signal(0);
-  readonly storageOk = signal(true);
+  /** False once a call to the API has failed: what is on screen is not in the database. */
+  readonly apiOk = signal(true);
   readonly status = signal<Status | null>(null);
 
   // The lists are copied on every revision: a computed that handed out the same array
@@ -66,10 +72,17 @@ export class LibraryStore {
   });
 
   constructor() {
+    void this.reload();
+  }
+
+  /** Read everything back from the API. Until it answers the lists are empty, which renders fine. */
+  private async reload() {
     try {
-      this.lib = loadLibrary(localStorage.getItem(STORAGE_KEY));
+      this.lib = await this.api.load();
+      this.apiOk.set(true);
+      this.revision.update((v) => v + 1);
     } catch {
-      this.storageOk.set(false);
+      this.apiOk.set(false);
     }
   }
 
@@ -95,18 +108,13 @@ export class LibraryStore {
     return allPositions(emptyLibrary(), part);
   }
 
-  private persist() {
-    try {
-      localStorage.setItem(STORAGE_KEY, serialize(this.lib));
-      this.storageOk.set(true);
-    } catch {
-      this.storageOk.set(false);
-    }
-  }
-
-  private changed() {
-    this.persist();
+  /** Show a change at once, then send it. A rejected call only flips `apiOk`; nothing is rolled back. */
+  private changed(request: Promise<unknown>) {
     this.revision.update((v) => v + 1);
+    request.then(
+      () => this.apiOk.set(true),
+      () => this.apiOk.set(false),
+    );
   }
 
   say(text: string, details: string[] = []) {
@@ -137,41 +145,45 @@ export class LibraryStore {
       name,
       capturePosition(this.skel.stickboy, part, side),
     );
-    this.changed();
+    this.changed(this.api.create(part, entry));
     this.say(this.i18n.t('pos_saved', { name: entry.name }));
   }
 
   /** Save the whole current pose (it also becomes a ★ button in the pose bar). */
   saveWholePose(name: string) {
     const entry = addWholePose(this.lib, name, captureWholePose(this.skel.stickboy));
-    this.changed();
+    this.changed(this.api.create('pose', entry));
     this.say(this.i18n.t('pos_saved', { name: entry.name }));
   }
 
   saveMove(name: string, steps: MoveStep[]) {
     const entry = addMove(this.lib, name, steps);
-    this.changed();
+    this.changed(this.api.create('move', entry));
     this.say(this.i18n.t('mv_saved', { name: entry.name }));
     return entry;
   }
 
   updateMove(id: string, name: string, steps: MoveStep[]) {
     const entry = updateMove(this.lib, id, name, steps);
-    this.changed();
-    if (entry) this.say(this.i18n.t('mv_updated', { name: entry.name }));
+    if (entry) {
+      this.changed(this.api.update('move', entry));
+      this.say(this.i18n.t('mv_updated', { name: entry.name }));
+    }
     return entry;
   }
 
   remove(key: ListKey, id: string, name: string) {
     removePosition(this.lib, key, id);
-    this.changed();
+    this.changed(this.api.remove(key, id));
     this.say(this.i18n.t('pos_deleted', { name }));
   }
 
   rename(key: ListKey, id: string, name: string) {
     const ok = renamePosition(this.lib, key, id, name);
-    if (ok) this.changed();
-    return ok;
+    if (!ok) return false;
+    const entry = this.list(key).find((e) => e.id === id)!;
+    this.changed(this.api.update(key, entry));
+    return true;
   }
 
   /** Names of the saved moves that use a pose (to warn before deleting it). */
@@ -196,6 +208,17 @@ export class LibraryStore {
     this.say(this.i18n.t('pos_exported', { n, file: FILE_NAME }));
   }
 
+  /** Every saved entry with the list it belongs to — what import has to push to the API. */
+  private entries(): { key: ListKey; entry: StoredPosition | StoredPose | StoredMove }[] {
+    return [
+      ...(Object.keys(this.lib.positions) as Part[]).flatMap((part) =>
+        this.lib.positions[part].map((entry) => ({ key: part as ListKey, entry })),
+      ),
+      ...this.lib.poses.map((entry) => ({ key: 'pose' as ListKey, entry })),
+      ...this.lib.moves.map((entry) => ({ key: 'move' as ListKey, entry })),
+    ];
+  }
+
   /** Merge a file back in. Returns true when something was added or replaced. */
   async importFile(file: File | null | undefined) {
     if (!file) return false;
@@ -204,6 +227,15 @@ export class LibraryStore {
       this.say(this.i18n.t('pos_import_failed', { reason: r.errors[0] }));
       return false;
     }
+
+    // Which ids were already there decides POST (a new row) from PUT (same id, new contents).
+    const before = new Set(this.entries().map(({ key, entry }) => `${key}/${entry.id}`));
+    const incoming = new Set([
+      ...PARTS.flatMap((part) => r.library.positions[part].map((e) => `${part}/${e.id}`)),
+      ...r.library.poses.map((e) => `pose/${e.id}`),
+      ...r.library.moves.map((e) => `move/${e.id}`),
+    ]);
+
     const { added, replaced } = mergeLibrary(this.lib, r.library);
     if (!added && !replaced) {
       this.say(
@@ -214,7 +246,9 @@ export class LibraryStore {
       );
       return false;
     }
-    this.changed();
+
+    this.changed(this.pushImported(incoming, before));
+
     const details: string[] = [];
     if (r.errors.length)
       details.push(this.i18n.t('pos_import_skipped', { n: r.errors.length }), ...r.errors);
@@ -222,5 +256,21 @@ export class LibraryStore {
       details.push(this.i18n.t('pos_import_clamped', { n: r.warnings.length }));
     this.say(this.i18n.t('pos_import_done', { added, replaced }), details);
     return true;
+  }
+
+  /**
+   * Send the entries the file brought in: one whose id was already there is replaced, a new one is
+   * created. Moves go last, because a step may point at a pose the same file introduced and the API
+   * refuses a move that references a pose it does not know yet.
+   */
+  private async pushImported(incoming: Set<string>, before: Set<string>) {
+    const ordered = this.entries()
+      .filter(({ key, entry }) => incoming.has(`${key}/${entry.id}`))
+      .sort((a, b) => Number(a.key === 'move') - Number(b.key === 'move'));
+
+    for (const { key, entry } of ordered)
+      await (before.has(`${key}/${entry.id}`)
+        ? this.api.update(key, entry)
+        : this.api.create(key, entry));
   }
 }

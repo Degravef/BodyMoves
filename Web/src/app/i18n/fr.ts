@@ -99,8 +99,8 @@ export const fr: Dict = {
     pos_import_skipped: '{n} élément(s) ignoré(s) :',
     pos_import_clamped: '{n} valeur(s) ramenée(s) dans les limites articulaires.',
     pos_import_empty: 'Le fichier ne contient aucune position valide.',
-    pos_storage_off:
-      'Votre navigateur bloque le stockage : les positions ne sont conservées que jusqu’à la fermeture de la page. Utilisez Exporter pour les garder.',
+    pos_api_off:
+      'Le serveur BodyMoves ne répond pas : les positions ne sont conservées que jusqu’à la fermeture de la page. Utilisez Exporter pour les garder.',
     part_pose: 'Pose entière',
     pos_pose_intro:
       'Enregistrez la pose entière actuelle. Elle apparaît aussi comme bouton ★ dans la barre en bas de la page.',

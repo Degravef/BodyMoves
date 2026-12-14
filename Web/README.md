@@ -7,7 +7,60 @@ hover for its name, click to select it, find it in the joint list, rotate it wit
 ```bash
 npm start        # ng serve -> http://localhost:4200
 npm run build    # ng build
-npm test         # vitest (jsdom) via ng test — 527 checks
+npm test         # vitest (jsdom) via ng test — 533 checks
+```
+
+## Database and API
+
+Saved positions, poses and moves live in **Postgres**, behind the BodyMoves API (`Api/`) — one table per kind,
+the entry itself in a `jsonb` column. `ng serve` forwards `/api` to `http://localhost:5210`
+(`proxy.conf.json`), so the database and the API have to be up alongside it. All three commands run from the
+**repository root**:
+
+```bash
+docker compose up -d db                              # Postgres 18 on localhost:5432
+dotnet ef database update -p Dal/Dal.csproj -s Api/Api.csproj
+dotnet run --project Api/Api.csproj                  # http://localhost:5210
+```
+
+`dotnet ef` is a global tool (`dotnet tool install -g dotnet-ef`). On this machine it cannot find the SDK on its
+own — export both of these first, or every command below fails with *"You must install .NET to run this
+application"*:
+
+```bash
+export DOTNET_ROOT=~/.dotnet
+export DOTNET_ROLL_FORWARD=LatestMajor
+```
+
+### Migrations
+
+Migrations live in `Dal/Migrations/`; `Dal` holds the model and `Api` is the startup project, hence the two
+flags on every command. They are **not** applied automatically when the API starts.
+
+```bash
+# after changing an entity in Core/Entities/ or its IEntityTypeConfiguration<T> in Dal/Configurations/
+dotnet ef migrations add <Name> -p Dal/Dal.csproj -s Api/Api.csproj -o Migrations
+
+# write the pending migrations to the database
+dotnet ef database update       -p Dal/Dal.csproj -s Api/Api.csproj
+
+# undo the last migration — only while it has NOT been applied yet
+dotnet ef migrations remove     -p Dal/Dal.csproj -s Api/Api.csproj
+
+dotnet ef migrations list       -p Dal/Dal.csproj -s Api/Api.csproj
+```
+
+To roll the database back to an earlier migration, name it as the target (`0` = empty database):
+
+```bash
+dotnet ef database update <EarlierMigrationName> -p Dal/Dal.csproj -s Api/Api.csproj
+```
+
+Starting over from scratch — this **destroys every saved entry**:
+
+```bash
+docker compose down -v && docker compose up -d db
+dotnet ef database update -p Dal/Dal.csproj -s Api/Api.csproj
 ```
 
 ## How it's built
@@ -48,7 +101,7 @@ Each step blends channel-by-channel from the previous pose (`lerpPose(a, b, t)`)
 | `components/positions-panel/`, `components/move-builder/` | The Positions tab: save / apply / rename / delete, and the move builder. |
 | `services/skeleton-store.ts` | The one `Stickboy` plus the shared state (selection, hover, toggles). `poseVersion` is bumped whenever the figure changes. |
 | `services/playback.ts` | Plays poses and moves; `advance(dt)` is driven by the viewport's animation frame. |
-| `services/library-store.ts` | The user's saved positions / poses / moves in `localStorage`, and the export / import. |
+| `services/library-store.ts` | The user's saved positions / poses / moves, loaded once from `GET /api/library` and written back entry by entry, plus the export / import. `services/library-api.ts` is the only place that knows the wire shapes. |
 | `services/layout.ts`, `services/theme.ts` | Folding (remembered per screen width) and fullscreen; dark / light. |
 
 Styles are global (`src/styles.scss`, ported unchanged): the layout is one grid with flex rows inside, so the
@@ -64,7 +117,9 @@ The torso is on the centre line and has no side.
 - **Whole pose** saves the entire current pose under a name; it appears as a dashed **★ button in the pose bar**.
 - **Move** builds a move from an ordered list of poses, each with the seconds taken to blend into it. Preview it,
   save it, and it gets a dashed **▶ button in the bottom bar**.
-- Your entries live in the browser (`localStorage`); built-in examples are read-only.
+- Your entries live in Postgres, through the API; built-in examples ship with the app and are read-only.
+  A change shows at once and is sent afterwards — if the server does not answer, the panel says so and the entry is
+  only on the page until you export it.
 - **Export…** writes `kungfu-positions.json`, **Import…** merges a file back (same `id` = updated, names kept unique).
   Imports are validated: broken entries are skipped with the exact path of the problem, out-of-range degrees are
   clamped and reported.

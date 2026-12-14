@@ -67,10 +67,15 @@ Angular 22.3 on Node 26 / npm 11. Scaffolded **zoneless** — there is no `zone.
 
 Tests run on **Vitest** (jsdom), not Karma/Jasmine — invoked through `ng test`. `tsconfig.spec.json` turns strict mode off for the spec files only (the skeleton suites are ported verbatim from the original site's `node --test` suite); app code stays strict.
 
-The app itself is a port of the [kung-fu](https://github.com/degravef/kung-fu) stickboy demo — see `README.md` for its structure. Two rules it depends on:
+The app itself is a port of the [kung-fu](https://github.com/degravef/kung-fu) stickboy demo — see `README.md` for its structure. Three rules it depends on:
 
 - **Pure core, Angular shell.** `src/app/core/` (skeleton data, three.js rig, poses, saved-position validation) imports nothing from Angular and is covered by the ported suites. Keep it that way: it is what the tests pin down.
 - **Global styles.** `src/styles.scss` is the original stylesheet, selectors unchanged; the component hosts in between are `display: contents` so `#app > …` and `.panel > .fold-btn` still match. A new component between two styled elements needs the same rule.
+- **Saved entries come from the API, not the browser.** `LibraryStore` loads the whole library once from `GET /api/library` and then holds it in memory, so everything the views read stays synchronous; a change is applied locally, `revision` is bumped, and the matching `POST`/`PUT`/`DELETE` goes out afterwards. If that request fails the store only flips `apiOk` — nothing is rolled back, and the panel warns that the entry is not stored. `LibraryApi` is the one place that knows the wire shapes, including that the API calls the user's text `description` where the app calls it `name`. Built-in positions stay client-side and read-only.
+
+`environment.apiBaseUrl` is the same-origin `/api`; `proxy.conf.json` (wired into `angular.json`'s serve options) forwards it to the API on `http://localhost:5210`, so `npm start` needs `dotnet run --project ../Api/Api.csproj` and `docker compose up -d db` alongside it.
+
+Specs that touch `LibraryStore` must provide `provideHttpClient()` + `provideHttpClientTesting()` and answer the start-up `GET /api/library` — see `src/app/services/library-store.spec.ts`.
 
 `Web.csproj` (net10.0) sits in this same directory and sets `DefaultItemExcludes` to keep MSBuild out of `node_modules/`, `dist/` and `.angular/`. Preserve that exclusion when editing the csproj.
 

@@ -7,7 +7,11 @@ EXPOSE 8081
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
+# Every project Api references, so the restore below can see the whole graph.
 COPY ["Api/Api.csproj", "Api/"]
+COPY ["Bll/Bll.csproj", "Bll/"]
+COPY ["Dal/Dal.csproj", "Dal/"]
+COPY ["Core/Core.csproj", "Core/"]
 RUN dotnet restore "Api/Api.csproj"
 COPY . .
 WORKDIR "/src/Api"

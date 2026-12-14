@@ -1,0 +1,1337 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Stickboy AI",
+    "description": "Generates kung-fu positions from free text and keeps the shared catalog the site reads.",
+    "version": "v1"
+  },
+  "paths": {
+    "/api/v1/poses/generate": {
+      "post": {
+        "tags": [
+          "Poses"
+        ],
+        "summary": "Generates a whole-body pose from a free-text description.",
+        "description": "Reads a description such as 'gong bu, poing droit tendu, 70 % du poids devant' and returns the pose it stands for, where each of its parts came from, and what the generator makes of the result.",
+        "operationId": "GeneratePose",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/GeneratePoseRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeneratePoseResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/entries": {
+      "post": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Saves a body-part position, a whole pose or a move.",
+        "description": "The service stores the entry and writes its description. A description that could not be written in time comes back as 'pending'; the entry is created all the same.",
+        "operationId": "CreateCatalogEntry",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CreateEntryRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogEntryDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OwnerToken": []
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Lists the catalog, optionally narrowed to one kind.",
+        "description": "The list is wrapped in an object so that paging can be added later.",
+        "operationId": "ListCatalogEntries",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "pose",
+                "move",
+                "torso",
+                "hand",
+                "arm",
+                "leg",
+                "foot"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogEntryListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/entries/{id}": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Reads one catalog entry.",
+        "operationId": "GetCatalogEntry",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogEntryDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Corrects the human-readable fields of an entry after review.",
+        "description": "Only 'name', 'description' and 'aliases' are patchable; angles and steps are not.",
+        "operationId": "PatchCatalogEntry",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PatchEntryRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogEntryDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OwnerToken": []
+          }
+        ]
+      }
+    },
+    "/api/v1/catalog/import": {
+      "post": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Imports a file in the site's own export format.",
+        "description": "The import is partial, not all-or-nothing: the report says how many entries landed, which ones the catalog already held, and which ones were refused and why.",
+        "operationId": "ImportCatalog",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/KungfuPositionsFileDto"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReportDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OwnerToken": []
+          }
+        ]
+      }
+    },
+    "/api/v1/catalog/export": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Returns the whole catalog in the site's own export format.",
+        "description": "Offered as a download named 'kungfu-positions.json'.",
+        "operationId": "ExportCatalog",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KungfuPositionsFileDto"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CatalogEntryDto": {
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "capturedSide",
+          "source",
+          "content",
+          "description",
+          "aliases",
+          "descriptionStatus",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EntryKind"
+          },
+          "name": {
+            "type": "string"
+          },
+          "capturedSide": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Side"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/EntrySource"
+          },
+          "content": {
+            "$ref": "#/components/schemas/EntryContentDto"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "descriptionStatus": {
+            "$ref": "#/components/schemas/DescriptionStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CatalogEntryListResponse": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogEntryDto"
+            }
+          }
+        }
+      },
+      "ClampedValueDto": {
+        "required": [
+          "joint",
+          "channel",
+          "requested",
+          "applied"
+        ],
+        "type": "object",
+        "properties": {
+          "joint": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "requested": {
+            "type": "number",
+            "format": "double"
+          },
+          "applied": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "CreateEntryRequest": {
+        "required": [
+          "kind",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "pose",
+              "move",
+              "torso",
+              "hand",
+              "arm",
+              "leg",
+              "foot"
+            ],
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "side": {
+            "enum": [
+              "left",
+              "right"
+            ],
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "joints": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "format": "double"
+              }
+            }
+          },
+          "root": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RootDto"
+              }
+            ]
+          },
+          "steps": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/MoveStepDto"
+            }
+          }
+        }
+      },
+      "DescriptionStatus": {
+        "enum": [
+          "pending",
+          "ready",
+          "failed"
+        ]
+      },
+      "EntryContentDto": {
+        "type": "object",
+        "properties": {
+          "joints": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "format": "double"
+              }
+            }
+          },
+          "root": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RootDto"
+              }
+            ]
+          },
+          "steps": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/MoveStepDto"
+            }
+          }
+        }
+      },
+      "EntryKind": {
+        "enum": [
+          "pose",
+          "move",
+          "torso",
+          "hand",
+          "arm",
+          "leg",
+          "foot"
+        ]
+      },
+      "EntrySource": {
+        "enum": [
+          "builtin",
+          "user",
+          "generated"
+        ]
+      },
+      "GeneratePoseRequest": {
+        "required": [
+          "description",
+          "language"
+        ],
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "language": {
+            "enum": [
+              "fr",
+              "en",
+              "nl"
+            ],
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "GeneratePoseResponse": {
+        "required": [
+          "pose",
+          "parts",
+          "report"
+        ],
+        "type": "object",
+        "properties": {
+          "pose": {
+            "$ref": "#/components/schemas/PoseDto"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PosePartDto"
+            }
+          },
+          "report": {
+            "$ref": "#/components/schemas/PoseReportDto"
+          }
+        }
+      },
+      "HttpValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "ImportDuplicateDto": {
+        "required": [
+          "name",
+          "existingId"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "existingId": {
+            "type": "string"
+          }
+        }
+      },
+      "ImportRejectionDto": {
+        "required": [
+          "name",
+          "errors"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "ImportReportDto": {
+        "required": [
+          "created",
+          "duplicates",
+          "rejected"
+        ],
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "duplicates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportDuplicateDto"
+            }
+          },
+          "rejected": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRejectionDto"
+            }
+          }
+        }
+      },
+      "KungfuPositionsFileDto": {
+        "required": [
+          "format",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "positions": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/PositionFileEntryDto"
+              }
+            }
+          },
+          "poses": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PoseFileEntryDto"
+            }
+          },
+          "moves": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/MoveFileEntryDto"
+            }
+          }
+        }
+      },
+      "MoveFileEntryDto": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "steps": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/MoveStepDto"
+            }
+          }
+        }
+      },
+      "MoveStepDto": {
+        "required": [
+          "pose",
+          "duration"
+        ],
+        "type": "object",
+        "properties": {
+          "pose": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "duration": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "PartSource": {
+        "enum": [
+          "catalog",
+          "generated"
+        ]
+      },
+      "PatchEntryRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "aliases": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PoseDto": {
+        "required": [
+          "root",
+          "joints"
+        ],
+        "type": "object",
+        "properties": {
+          "root": {
+            "$ref": "#/components/schemas/RootDto"
+          },
+          "joints": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "format": "double"
+              }
+            }
+          }
+        }
+      },
+      "PoseFileEntryDto": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "root": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RootDto"
+              }
+            ]
+          },
+          "joints": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "format": "double"
+              }
+            }
+          }
+        }
+      },
+      "PosePartDto": {
+        "required": [
+          "kind",
+          "side",
+          "source",
+          "entryId"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/EntryKind"
+          },
+          "side": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Side"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/PartSource"
+          },
+          "entryId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PoseReportDto": {
+        "required": [
+          "stable",
+          "stabilityMargin",
+          "weightDistribution",
+          "targets",
+          "clampedValues",
+          "warnings",
+          "iterations"
+        ],
+        "type": "object",
+        "properties": {
+          "stable": {
+            "type": "boolean"
+          },
+          "stabilityMargin": {
+            "type": "number",
+            "format": "double"
+          },
+          "weightDistribution": {
+            "$ref": "#/components/schemas/WeightDistributionDto"
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PoseTargetDto"
+            }
+          },
+          "clampedValues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClampedValueDto"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "iterations": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PoseTargetDto": {
+        "required": [
+          "name",
+          "target",
+          "achieved",
+          "met"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "target": {
+            "type": "number",
+            "format": "double"
+          },
+          "achieved": {
+            "type": "number",
+            "format": "double"
+          },
+          "met": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PositionFileEntryDto": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "joints": {
+            "type": [
+              "null",
+              "object"
+            ],
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "format": "double"
+              }
+            }
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RootDto": {
+        "required": [
+          "x",
+          "z",
+          "lift"
+        ],
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "format": "double"
+          },
+          "z": {
+            "type": "number",
+            "format": "double"
+          },
+          "lift": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "Side": {
+        "enum": [
+          "left",
+          "right"
+        ]
+      },
+      "WeightDistributionDto": {
+        "required": [
+          "left",
+          "right"
+        ],
+        "type": "object",
+        "properties": {
+          "left": {
+            "type": "number",
+            "format": "double"
+          },
+          "right": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "OwnerToken": {
+        "type": "http",
+        "description": "The owner's token, sent as 'Authorization: Bearer <token>'.",
+        "scheme": "bearer",
+        "bearerFormat": "Opaque token"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Poses"
+    },
+    {
+      "name": "Catalog"
+    }
+  ]
+}

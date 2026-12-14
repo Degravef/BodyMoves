@@ -1,7 +1,35 @@
 ﻿services:
+  db:
+    image: postgres:18-alpine
+    container_name: bodymoves-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bodymoves
+      POSTGRES_USER: bodymoves
+      POSTGRES_PASSWORD: bodymoves
+    ports:
+      - "5432:5432"
+    volumes:
+      # Postgres 18 keeps its cluster in a version subdirectory, so the mount sits one level up
+      # from the pre-18 /var/lib/postgresql/data.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bodymoves -d bodymoves"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   api:
     image: api
     build:
       context: .
       dockerfile: Api/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Inside the compose network the database answers to "db", not to localhost.
+      ConnectionStrings__BodyMoves: "Host=db;Port=5432;Database=bodymoves;Username=bodymoves;Password=bodymoves"
 
+volumes:
+  db-data:
