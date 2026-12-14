@@ -9,7 +9,8 @@ app-toolbar,
 app-viewport,
 app-pose-bar,
 app-positions-panel,
-app-move-builder {
+app-move-builder,
+app-natural-description {
   display: contents;
 }
 
@@ -159,6 +160,21 @@ output,
   content: '‹';
 }
 
+/* ---- a panel holds foldable regions: a full-width header button + the content it hides */
+.region > .fold-btn {
+  width: 100%;
+  justify-content: flex-start;
+}
+.region > .fold-btn .fold-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.region-content {
+  padding: 2px 2px 8px;
+}
+
 .panel {
   background: var(--panel);
   display: flex;
@@ -186,6 +202,10 @@ output,
 }
 #inspector-content {
   padding: 4px 16px 16px;
+}
+/* the host element between the two regions is `display: contents`, so they are spaced by name */
+#inspector app-natural-description .region {
+  margin-top: 18px;
 }
 /* folded: only a slim rail with the button, label written vertically */
 #app.fold-left #tree .panel-content,
@@ -772,6 +792,40 @@ summary small {
   color: var(--muted);
   margin-bottom: 6px;
 }
+/* ---- natural description: the inspector's second region */
+.nd-intro {
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.nd-label {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.nd-select {
+  width: 100%;
+  margin-bottom: 10px;
+}
+.nd-text {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+.nd-submit {
+  margin-top: 10px;
+}
+.nd-status {
+  font-size: 12px;
+}
+.nd-status p {
+  margin-top: 8px;
+}
+
 .crumbs {
   display: flex;
   flex-wrap: wrap;

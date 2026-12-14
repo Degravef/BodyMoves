@@ -1,0 +1,52 @@
+<section class="region">
+  <button
+    class="fold-btn"
+    type="button"
+    aria-controls="nd-region"
+    [attr.aria-expanded]="open()"
+    [title]="foldTitle()"
+    [attr.aria-label]="foldTitle()"
+    (click)="open.set(!open())"
+  >
+    <span class="fold-icon" aria-hidden="true"></span
+    ><span class="fold-label">{{ i18n.t('nd_title') }}</span>
+  </button>
+
+  <div class="region-content" id="nd-region" [hidden]="!open()">
+    <p class="muted nd-intro">{{ i18n.t('nd_intro') }}</p>
+
+    <label class="nd-label" for="nd-part">{{ i18n.t('pos_part_label') }}</label>
+    <select id="nd-part" class="btn nd-select" [value]="part()" (change)="onPart($event)">
+      @for (option of options(); track option.key) {
+        <option [value]="option.key" [selected]="option.key === part()">{{ option.label }}</option>
+      }
+    </select>
+
+    <label class="nd-label" for="nd-text">{{ i18n.t('nd_text_label') }}</label>
+    <textarea
+      id="nd-text"
+      class="nd-text"
+      rows="3"
+      maxlength="500"
+      [placeholder]="i18n.t('nd_text_placeholder')"
+      [value]="description()"
+      (input)="onDescription($event)"
+    ></textarea>
+
+    <button
+      type="button"
+      class="btn primary nd-submit"
+      [disabled]="!canSubmit()"
+      (click)="submit()"
+    >
+      {{ busy() ? i18n.t('nd_sending') : i18n.t('nd_submit') }}
+    </button>
+
+    <div class="nd-status" role="status" aria-live="polite">
+      @let result = status();
+      @if (result) {
+        <p [class.warn]="result.failed">{{ result.text }}</p>
+      }
+    </div>
+  </div>
+</section>

@@ -1,10 +1,11 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ChannelDef, JointDef, childrenOf } from '../../core/joint-defs';
 import { I18n } from '../../i18n/i18n';
 import { CameraBus } from '../../services/camera-bus';
 import { Layout } from '../../services/layout';
 import { Playback } from '../../services/playback';
 import { SkeletonStore } from '../../services/skeleton-store';
+import { NaturalDescription } from '../natural-description/natural-description';
 
 /** One slider of the selected joint. */
 interface ChannelRow {
@@ -32,7 +33,7 @@ interface JointLink {
  */
 @Component({
   selector: 'app-inspector',
-  imports: [],
+  imports: [NaturalDescription],
   templateUrl: './inspector.html',
 })
 export class Inspector {
@@ -43,6 +44,9 @@ export class Inspector {
   private readonly camera = inject(CameraBus);
 
   protected readonly selected = this.skeleton.selected;
+
+  /** The joint region of the panel; the natural-description region folds on its own. */
+  protected readonly jointOpen = signal(true);
 
   protected readonly def = computed<JointDef | null>(() => {
     const name = this.skeleton.selected();
@@ -119,6 +123,10 @@ export class Inspector {
     this.i18n.t(this.layout.isFolded('right') ? 'fold_show' : 'fold_hide', {
       name: this.i18n.t('fold_right'),
     }),
+  );
+
+  protected readonly jointTitle = computed(() =>
+    this.i18n.t(this.jointOpen() ? 'fold_hide' : 'fold_show', { name: this.i18n.t('sec_joint') }),
   );
 
   private link(name: string, current: boolean): JointLink {

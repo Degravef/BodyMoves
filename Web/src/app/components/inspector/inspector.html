@@ -14,131 +14,152 @@
   </button>
 
   <div class="panel-content" id="inspector-content">
-    @let joint = def();
-    @if (!joint) {
-      <div class="empty">
-        <h2>{{ i18n.t('empty_title') }}</h2>
-        <p>{{ i18n.t('empty_body') }}</p>
-        <ul>
-          <li>{{ i18n.t('empty_tip_colors') }}</li>
-          <li>{{ i18n.t('empty_tip_fingers') }}</li>
-        </ul>
-      </div>
-    } @else {
-      <h2>{{ title() }}</h2>
-      <div>
-        <code class="code">{{ joint.name }}</code><span class="badge">{{ badge() }}</span>
-      </div>
+    <section class="region">
+      <button
+        class="fold-btn"
+        type="button"
+        aria-controls="joint-region"
+        [attr.aria-expanded]="jointOpen()"
+        [title]="jointTitle()"
+        [attr.aria-label]="jointTitle()"
+        (click)="jointOpen.set(!jointOpen())"
+      >
+        <span class="fold-icon" aria-hidden="true"></span
+        ><span class="fold-label">{{ i18n.t('sec_joint') }}</span>
+      </button>
 
-      <section>
-        <h3>{{ i18n.t('sec_position') }}</h3>
-        <div class="crumbs">
-          @for (crumb of crumbs(); track crumb.name; let first = $first) {
-            @if (!first) {
-              <span class="sep">›</span>
-            }
-            @if (crumb.current) {
-              <button type="button" class="link current" [title]="crumb.title" disabled>
-                {{ crumb.text }}
-              </button>
-            } @else {
-              <button
-                type="button"
-                class="link"
-                [title]="crumb.title"
-                (click)="skeleton.select(crumb.name)"
-              >
-                {{ crumb.text }}
-              </button>
-            }
-          }
-        </div>
-      </section>
-
-      @if (children().length) {
-        <section>
-          <h3>{{ i18n.t('sec_children') }}</h3>
-          <div class="chips">
-            @for (child of children(); track child.name) {
-              <button
-                type="button"
-                class="link"
-                [title]="child.title"
-                (click)="skeleton.select(child.name)"
-              >
-                {{ child.text }}
-              </button>
-            }
+      <div class="region-content" id="joint-region" [hidden]="!jointOpen()">
+        @let joint = def();
+        @if (!joint) {
+          <div class="empty">
+            <h2>{{ i18n.t('empty_title') }}</h2>
+            <p>{{ i18n.t('empty_body') }}</p>
+            <ul>
+              <li>{{ i18n.t('empty_tip_colors') }}</li>
+              <li>{{ i18n.t('empty_tip_fingers') }}</li>
+            </ul>
           </div>
-        </section>
-      }
+        } @else {
+          <h2>{{ title() }}</h2>
+          <div>
+            <code class="code">{{ joint.name }}</code><span class="badge">{{ badge() }}</span>
+          </div>
 
-      @if (joint.dof.length) {
-        <section>
-          <h3>{{ i18n.t('sec_rotation') }}</h3>
-          @for (row of channels(); track row.key) {
-            <div
-              class="channel"
-              [class.free]="row.free"
-              [title]="i18n.t('channel_title')"
-              (dblclick)="resetChannel(row, $event)"
-            >
-              <label [attr.for]="'ch-' + row.def.channel">
-                <b>{{ row.def.channel }}</b>{{ i18n.channelLabel(row.def.label) }}
-              </label>
-              <div class="ctl">
-                <input
-                  type="range"
-                  step="1"
-                  [id]="'ch-' + row.def.channel"
-                  [min]="row.min"
-                  [max]="row.max"
-                  [value]="row.value"
-                  (input)="onSlide(row, $event)"
-                />
-                <output>{{ format(row.value) }}</output>
-                <button
-                  type="button"
-                  class="lock"
-                  [attr.aria-pressed]="row.free"
-                  [title]="row.lockTitle"
-                  [attr.aria-label]="row.lockTitle"
-                  (click)="toggleLock(row)"
-                >
-                  {{ row.free ? '🔓' : '🔒' }}
-                </button>
-              </div>
-              <span class="range">{{ row.rangeText }}</span>
+          <section>
+            <h3>{{ i18n.t('sec_position') }}</h3>
+            <div class="crumbs">
+              @for (crumb of crumbs(); track crumb.name; let first = $first) {
+                @if (!first) {
+                  <span class="sep">›</span>
+                }
+                @if (crumb.current) {
+                  <button type="button" class="link current" [title]="crumb.title" disabled>
+                    {{ crumb.text }}
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="link"
+                    [title]="crumb.title"
+                    (click)="skeleton.select(crumb.name)"
+                  >
+                    {{ crumb.text }}
+                  </button>
+                }
+              }
             </div>
+          </section>
+
+          @if (children().length) {
+            <section>
+              <h3>{{ i18n.t('sec_children') }}</h3>
+              <div class="chips">
+                @for (child of children(); track child.name) {
+                  <button
+                    type="button"
+                    class="link"
+                    [title]="child.title"
+                    (click)="skeleton.select(child.name)"
+                  >
+                    {{ child.text }}
+                  </button>
+                }
+              </div>
+            </section>
           }
-          <button class="btn" type="button" (click)="resetJoint()">
-            {{ i18n.t('reset_joint') }}
-          </button>
-        </section>
-      } @else {
-        <section>
-          <p class="muted">{{ i18n.t('end_note') }}</p>
-        </section>
-      }
 
-      <section>
-        <h3>{{ i18n.t('sec_world') }}</h3>
-        @let world = readout();
-        @if (world) {
-          <dl class="readout">
-            <dt>{{ i18n.t('pos_lr') }}</dt>
-            <dd>{{ world.x }}</dd>
-            <dt>{{ i18n.t('pos_height') }}</dt>
-            <dd>{{ world.y }}</dd>
-            <dt>{{ i18n.t('pos_fb') }}</dt>
-            <dd>{{ world.z }}</dd>
-          </dl>
+          @if (joint.dof.length) {
+            <section>
+              <h3>{{ i18n.t('sec_rotation') }}</h3>
+              @for (row of channels(); track row.key) {
+                <div
+                  class="channel"
+                  [class.free]="row.free"
+                  [title]="i18n.t('channel_title')"
+                  (dblclick)="resetChannel(row, $event)"
+                >
+                  <label [attr.for]="'ch-' + row.def.channel">
+                    <b>{{ row.def.channel }}</b>{{ i18n.channelLabel(row.def.label) }}
+                  </label>
+                  <div class="ctl">
+                    <input
+                      type="range"
+                      step="1"
+                      [id]="'ch-' + row.def.channel"
+                      [min]="row.min"
+                      [max]="row.max"
+                      [value]="row.value"
+                      (input)="onSlide(row, $event)"
+                    />
+                    <output>{{ format(row.value) }}</output>
+                    <button
+                      type="button"
+                      class="lock"
+                      [attr.aria-pressed]="row.free"
+                      [title]="row.lockTitle"
+                      [attr.aria-label]="row.lockTitle"
+                      (click)="toggleLock(row)"
+                    >
+                      {{ row.free ? '🔓' : '🔒' }}
+                    </button>
+                  </div>
+                  <span class="range">{{ row.rangeText }}</span>
+                </div>
+              }
+              <button class="btn" type="button" (click)="resetJoint()">
+                {{ i18n.t('reset_joint') }}
+              </button>
+            </section>
+          } @else {
+            <section>
+              <p class="muted">{{ i18n.t('end_note') }}</p>
+            </section>
+          }
+
+          <section>
+            <h3>{{ i18n.t('sec_world') }}</h3>
+            @let world = readout();
+            @if (world) {
+              <dl class="readout">
+                <dt>{{ i18n.t('pos_lr') }}</dt>
+                <dd>{{ world.x }}</dd>
+                <dt>{{ i18n.t('pos_height') }}</dt>
+                <dd>{{ world.y }}</dd>
+                <dt>{{ i18n.t('pos_fb') }}</dt>
+                <dd>{{ world.z }}</dd>
+              </dl>
+            }
+          </section>
+
+          <section>
+            <button class="btn" type="button" (click)="focusHere()">
+              {{ i18n.t('focus_here') }}
+            </button>
+          </section>
         }
-      </section>
+      </div>
+    </section>
 
-      <section>
-        <button class="btn" type="button" (click)="focusHere()">{{ i18n.t('focus_here') }}</button>
-      </section>
-    }
+    <app-natural-description />
   </div>
 </aside>
