@@ -25,6 +25,7 @@ api/
       decompose.py
     core/config.py       # pydantic-settings, so model names and token caps stop being literals
     llm/                 # the Anthropic client and the prompts
+  evals/                 # the golden cases and the runner — this app's test project
   requirements.txt
 ```
 
@@ -42,19 +43,18 @@ N executables.
 
 `api/` is a placeholder name; rename it if a better one turns up, but keep it one directory.
 
-## Getting there
+## How it got here
 
-The app does not exist yet. `Ai/decompose/main.py` is a one-route prototype that holds the schemas,
-the prompt, the logic and the wiring side by side, which was the right shape while there was one
-route. **The second feature is what builds the app**: at that point `decompose/main.py` is split
-along the table above and moved into `api/app/`, and `Ai/decompose/` disappears.
+`Ai/decompose/main.py` was a one-route prototype holding the schemas, the prompt, the logic and the
+wiring side by side — the right shape while there was one route, and the wrong root for a second
+one. It has been split along the table above into `api/app/`, and `Ai/decompose/` is gone.
 
-Do not grow `Ai/decompose/` into a package. It is not the root of anything — a `routers/` or a
-`services/` directory next to that `main.py` would bake in the mistake this file exists to prevent.
+So a feature is three files and not a directory: the next one adds a `routers/`, a `schemas/` and a
+`services/` module next to the `decompose` ones. A new directory beside `api/` is the mistake this
+file exists to prevent.
 
-The run command moves with the files: `uvicorn main:app` from `Ai/decompose/` becomes
-`uvicorn app.main:app` from `Ai/api/`. It is written down in `Ai/AGENTS.md` and in the module
-docstring; both change in the same commit as the move.
+The run command moves with the files — `uvicorn app.main:app` from `Ai/api/`. It is written down in
+`Ai/AGENTS.md` and in `app/main.py`'s docstring; both change in the same commit as a move.
 
 ## What holds at either size
 

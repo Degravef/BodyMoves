@@ -1,0 +1,53 @@
+{
+  "comment": "Golden cases for the decompose prompt. `parts` is the exact set the answer must hold, one entry per part and side; `constraints` are substrings, each of which has to turn up somewhere in the constraint list (compared case-insensitively, spaces collapsed). A case says what the prompt promises, not what the model happened to answer the day it was written.",
+  "cases": [
+    {
+      "name": "gong-bu-weight",
+      "description": "gong bu, poing droit tendu vers l'avant, 70 % du poids sur la jambe arrière",
+      "parts": [
+        { "part": "arm", "side": "right" },
+        { "part": "hand", "side": "right" }
+      ],
+      "constraints": ["70", "gong bu"]
+    },
+    {
+      "name": "weight-on-the-back-english",
+      "description": "standing tall, both fists at the hips, 70% weight on the back leg",
+      "parts": [
+        { "part": "hand", "side": "left" },
+        { "part": "hand", "side": "right" }
+      ],
+      "constraints": ["70"]
+    },
+    {
+      "name": "both-sides-split-in-two",
+      "description": "les deux bras tendus sur le côté",
+      "parts": [
+        { "part": "arm", "side": "left" },
+        { "part": "arm", "side": "right" }
+      ],
+      "constraints": []
+    },
+    {
+      "name": "torso-has-no-side",
+      "description": "buste penché en avant, jambe gauche fléchie",
+      "parts": [
+        { "part": "torso", "side": null },
+        { "part": "leg", "side": "left" }
+      ],
+      "constraints": []
+    },
+    {
+      "name": "invents-nothing",
+      "description": "main droite ouverte, paume vers le ciel",
+      "parts": [{ "part": "hand", "side": "right" }],
+      "constraints": []
+    },
+    {
+      "name": "facing-is-global",
+      "description": "mabu, de profil face à la cible, poids réparti également sur les deux jambes",
+      "parts": [],
+      "constraints": ["mabu"]
+    }
+  ]
+}

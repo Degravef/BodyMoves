@@ -7,9 +7,9 @@ Two things live here, side by side, the way `Web/` holds a csproj next to an Ang
 
 - `Ai.csproj` — net10.0 class library, still empty. It may reference `Core/` for entities, DTOs and
   interfaces, and nothing else backend-side.
-- `decompose/` — the Python app's current home, today a single route and so a single `main.py`.
-  Not part of the solution: nothing in `BodyMoves.slnx` references it, and `dotnet build` does not
-  see it. It is the first feature of one app, not one app among several — see `docs/structure.md`
+- `api/` — the Python app, the only thing launched on that side. Not part of the solution: nothing
+  in `BodyMoves.slnx` references it, and `dotnet build` does not see it. `decompose` is its first
+  feature, not its neighbour: a second one is another router inside it — see `docs/structure.md`
   before adding anything next to it.
 
 Backend architecture rules: see `Api/AGENTS.md`. The Python side has its own:
@@ -17,7 +17,20 @@ Backend architecture rules: see `Api/AGENTS.md`. The Python side has its own:
 - @docs/structure.md — how the Python app is laid out: one `main.py`, N routes, N modules of
   logic, and where each of them goes
 
-## `decompose/` — `POST /v0/decompose`
+## `api/` — the app
+
+`app/main.py` is launched and does the wiring; everything else is a feature split along the table
+of `docs/structure.md`. `decompose` is the one feature so far, and reads top to bottom as:
+
+| File | What is in it |
+| --- | --- |
+| `app/routers/decompose.py` | the route, and the only place a model failure becomes a status code |
+| `app/schemas/decompose.py` | `DecomposeRequest`, `Decomposition` — the shape in and the shape out |
+| `app/services/decompose.py` | the model call, and `SYSTEM_PROMPT` while it is the only prompt |
+| `app/llm/client.py` | the one Anthropic client, opened by the `lifespan`, injected with `Claude` |
+| `app/core/config.py` | the model name and the token cap, overridable with `BODYMOVES_AI_*` |
+
+### `POST /v0/decompose`
 
 One route, one model call. It reads `{ "description": "...", "language": "fr" | "en" | "nl" }` —
 `language` optional, the answer otherwise comes back in the language of the description — and
@@ -43,8 +56,8 @@ The shape is not parsed out of prose: `Decomposition` is a Pydantic model passed
 
 ```bash
 python3.12 -m venv .venv && . .venv/bin/activate    # Python 3.11+; the system python3 is 3.9
-pip install -r Ai/decompose/requirements.txt
-uvicorn main:app --reload --port 5300     # from Ai/decompose/
+pip install -r requirements.txt               # both from Ai/api/
+uvicorn app.main:app --reload --port 5300
 ```
 
 Credentials resolve the usual way (`ANTHROPIC_API_KEY`, or an `ant auth login` profile) and are
@@ -53,14 +66,14 @@ call this route.
 
 ### Golden cases
 
-`decompose/evals/` is what catches a prompt regression — nothing else does, since the answer stays
+`api/evals/` is what catches a prompt regression — nothing else does, since the answer stays
 well-formed whatever the wording says. A case in `cases.json` pins the exact set of `(part, side)`
 the answer must hold and the substrings its constraints have to mention; `run.py` replays them
 against the real model, so it needs credentials and costs one call per case:
 
 ```bash
-python evals/run.py              # every case, from Ai/decompose/
-python evals/run.py weight bu    # only the cases whose name contains "weight" or "bu"
+python -m evals.run              # every case, from Ai/api/
+python -m evals.run weight bu    # only the cases whose name contains "weight" or "bu"
 ```
 
 Edit `SYSTEM_PROMPT` and the cases run red before the SPA does. Add the case with the change, not

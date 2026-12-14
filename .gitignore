@@ -337,7 +337,7 @@ paket-files/
 __pycache__/
 *.pyc
 
-# Virtualenv of the Python service in Ai/decompose
+# Virtualenv of the Python app in Ai/api
 .venv/
 
 # Cake - Uncomment if you are using it
