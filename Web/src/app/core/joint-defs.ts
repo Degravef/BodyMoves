@@ -372,7 +372,8 @@ function leftHand(): JointDef[] {
       'thumb_cmc_L',
       'Left thumb · base (CMC)',
       'wrist_L',
-      v(0, -0.02, 0.018),
+      // Thumb metacarpal: 2/3 of the mean wrist→MCP length of the other four fingers.
+      v(0, -0.0431, 0.0388),
       hand({
         ...t,
         short: 'Thumb · base (CMC)',
