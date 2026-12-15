@@ -27,7 +27,13 @@ api/
     llm/                 # the Anthropic client and the prompts
   evals/                 # the golden cases and the runner — this app's test project
   requirements.txt
+  .env                   # the credential — git-ignored, one for the app
+  .env.example           # its committed template
 ```
+
+Configuration has one home, `core/config.py`: the typed settings, and the `load_env()` that puts
+`.env` into the process environment. An entry point calls `load_env()` first thing; nothing else
+reads the environment, and no module reaches for `os.environ` on its own.
 
 Read against the backend you already know:
 

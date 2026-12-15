@@ -36,6 +36,7 @@ services:
       - ./Bll:/src/Bll
       - ./Dal:/src/Dal
       - ./Core:/src/Core
+      - ./Integration:/src/Integration
       - /src/Api/bin
       - /src/Api/obj
       - /src/Bll/bin
@@ -44,6 +45,8 @@ services:
       - /src/Dal/obj
       - /src/Core/bin
       - /src/Core/obj
+      - /src/Integration/bin
+      - /src/Integration/obj
 
   api:
     image: bodymoves-api-dev
@@ -56,6 +59,11 @@ services:
       # Bind mounts on Docker Desktop do not forward inotify reliably; poll instead.
       DOTNET_USE_POLLING_FILE_WATCHER: "true"
       DOTNET_WATCH_RESTART_ON_RUDE_EDIT: "true"
+      # The Python app of Ai/ is not a compose service: it needs Anthropic credentials, and it is
+      # run by hand (`uvicorn app.main:app --reload --port 5300` from Ai/api/). From inside the
+      # container the host answers to host.docker.internal, not to localhost. POST /api/decompose
+      # answers 504 while nothing listens there; the rest of the API does not care.
+      Ai__BaseUrl: "http://host.docker.internal:5300"
     ports:
       - "5210:8080"
     depends_on:
@@ -64,11 +72,12 @@ services:
       migrate:
         condition: service_completed_successfully
     volumes:
-      # The four projects Api builds from, so an edit on the host restarts the container's app.
+      # The five projects Api builds from, so an edit on the host restarts the container's app.
       - ./Api:/src/Api
       - ./Bll:/src/Bll
       - ./Dal:/src/Dal
       - ./Core:/src/Core
+      - ./Integration:/src/Integration
       # The host's bin/obj are macOS build output; anonymous volumes keep them out of the
       # container's and let each keep its own.
       - /src/Api/bin
@@ -79,6 +88,8 @@ services:
       - /src/Dal/obj
       - /src/Core/bin
       - /src/Core/obj
+      - /src/Integration/bin
+      - /src/Integration/obj
 
   web:
     image: node:26-alpine

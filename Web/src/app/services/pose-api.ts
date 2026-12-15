@@ -2,29 +2,52 @@ import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { ListKey } from '../core/positions';
+import { Part } from '../core/positions';
 
-/** What the user describes: which part the text is about, and the text itself. */
-export interface PoseDescription {
-  /** 'pose' = the whole body, 'move' = a sequence, else a body part. */
-  part: ListKey;
+/** Which side a part description is about; `null` for the torso and when the text never says one. */
+export type Side = 'left' | 'right';
+
+/** What one description says about one body part — the wire shape of `PartDescriptionDto`. */
+export interface PartDescription {
+  part: Part;
+  side: Side | null;
   description: string;
 }
 
 /**
- * Calls to the BodyMoves API.
- *
- * The API is not written yet: the request shape is `{ part, description }` and the answer is passed
- * back untouched, so the caller only has to care about "it went through" or "it didn't".
+ * A description split in two: what each body part does, and what holds for the whole body.
+ * `constraints` is everything that belongs to no part in particular — weight distribution, facing,
+ * overall height, the name of the stance.
+ */
+export interface Decomposition {
+  parts: PartDescription[];
+  constraints: string[];
+}
+
+/** A description on its way out. `language` is the bare code the API takes — 'fr', not 'fr-BE'. */
+export interface DescriptionRequest {
+  description: string;
+  language: string;
+}
+
+/**
+ * The pose-generation half of the BodyMoves API — the part that reads plain words rather than
+ * joint angles.
  */
 @Service()
 export class PoseApi {
   private readonly http = inject(HttpClient);
 
-  /** POST {apiBaseUrl}/poses/generate — asks the API to turn a plain-text description into a pose. */
-  generate(body: PoseDescription): Promise<unknown> {
+  /**
+   * POST {apiBaseUrl}/decompose — the first step of pose generation: the text the user typed,
+   * split into per-part descriptions and whole-body constraints.
+   *
+   * The model call happens in the Python app of `Ai/`; the .NET API is its front door, so the SPA
+   * talks to one host and the credentials stay backend-side.
+   */
+  decompose(body: DescriptionRequest): Promise<Decomposition> {
     return firstValueFrom(
-      this.http.post<unknown>(`${environment.apiBaseUrl}/poses/generate`, body),
+      this.http.post<Decomposition>(`${environment.apiBaseUrl}/decompose`, body),
     );
   }
 }

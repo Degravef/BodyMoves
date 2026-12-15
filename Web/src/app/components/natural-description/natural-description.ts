@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ListKey, PARTS } from '../../core/positions';
 import { I18n } from '../../i18n/i18n';
-import { PoseApi } from '../../services/pose-api';
+import { Decomposition, PartDescription, PoseApi } from '../../services/pose-api';
 
 /** Outcome of the last submit, shown in the status line. */
 interface Status {
@@ -12,7 +12,12 @@ interface Status {
 
 /**
  * Second foldable region of the inspector, next to "Selected joint": describe a pose — or one body
- * part of it — in plain words and send that description to the API, which answers with a pose.
+ * part of it — in plain words and send that description to the API.
+ *
+ * What comes back is a decomposition, not a pose: the description split into what each body part
+ * does and what holds for the whole body (`POST /api/decompose`, the first step of pose
+ * generation). The part selector is the list the generated pose will eventually be saved to; the
+ * decomposition finds the parts on its own, so it is not part of the request.
  */
 @Component({
   selector: 'app-natural-description',
@@ -31,6 +36,9 @@ export class NaturalDescription {
   protected readonly description = signal('');
   protected readonly busy = signal(false);
   protected readonly status = signal<Status | null>(null);
+
+  /** The last answer, kept next to the text that produced it so the two can be compared. */
+  protected readonly result = signal<Decomposition | null>(null);
 
   protected readonly options = computed(() =>
     (['pose', 'move', ...PARTS] as ListKey[]).map((key) => ({
@@ -53,19 +61,34 @@ export class NaturalDescription {
     this.description.set((event.target as HTMLTextAreaElement).value);
   }
 
+  /** "Arm · Right", or just "Torso" when the description never named a side. */
+  protected partLabel(description: PartDescription): string {
+    const part = this.i18n.t(`part_${description.part}`);
+    if (!description.side) return part;
+    return `${part} · ${this.i18n.t(description.side === 'left' ? 'side_L' : 'side_R')}`;
+  }
+
   protected async submit() {
     const description = this.description().trim();
     if (!this.canSubmit() || !description) return;
-    const part = this.part();
     this.busy.set(true);
     this.status.set(null);
+    this.result.set(null);
     try {
-      await this.api.generate({ part, description });
+      // The description stays in the textarea: the answer is shown next to it, and refining the
+      // wording is what the user does with it.
+      const decomposition = await this.api.decompose({
+        description,
+        language: this.i18n.langCode(),
+      });
+      this.result.set(decomposition);
       this.status.set({
-        text: this.i18n.t('nd_sent', { part: this.i18n.t(`part_${part}`).toLowerCase() }),
+        text: this.i18n.t('nd_done', {
+          parts: decomposition.parts.length,
+          constraints: decomposition.constraints.length,
+        }),
         failed: false,
       });
-      this.description.set('');
     } catch (error) {
       this.status.set({ text: this.i18n.t('nd_failed', { error: message(error) }), failed: true });
     } finally {
@@ -76,6 +99,11 @@ export class NaturalDescription {
 
 /** Something short enough for the status line, whatever the request failed on. */
 function message(error: unknown): string {
-  if (error instanceof HttpErrorResponse) return `${error.status} ${error.statusText}`.trim();
+  if (error instanceof HttpErrorResponse) {
+    // The API answers a failure with a problem document whose `detail` is one readable sentence.
+    const detail = (error.error as { detail?: unknown } | null)?.detail;
+    if (typeof detail === 'string' && detail) return detail;
+    return `${error.status} ${error.statusText}`.trim();
+  }
   return error instanceof Error ? error.message : String(error);
 }

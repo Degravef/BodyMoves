@@ -12,6 +12,7 @@ COPY ["Api/Api.csproj", "Api/"]
 COPY ["Bll/Bll.csproj", "Bll/"]
 COPY ["Dal/Dal.csproj", "Dal/"]
 COPY ["Core/Core.csproj", "Core/"]
+COPY ["Integration/Integration.csproj", "Integration/"]
 RUN dotnet restore "Api/Api.csproj"
 COPY . .
 WORKDIR "/src/Api"

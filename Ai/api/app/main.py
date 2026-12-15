@@ -8,7 +8,8 @@ Run it with:
 
     python3.12 -m venv .venv && . .venv/bin/activate    # Python 3.11+
     pip install -r requirements.txt
-    uvicorn app.main:app --reload --port 5300   # from Ai/api/; credentials must resolve
+    cp .env.example .env                        # then fill in ANTHROPIC_API_KEY
+    uvicorn app.main:app --reload --port 5300   # from Ai/api/
 """
 
 from __future__ import annotations
@@ -18,8 +19,13 @@ from typing import AsyncIterator
 
 from fastapi import FastAPI
 
+from app.core.config import load_env
 from app.llm.client import claude_client
 from app.routers import decompose
+
+# Before anything reads the environment — the client resolves its credentials at start-up, and
+# uvicorn imports this module to find `app`, so this is the entry point.
+load_env()
 
 
 @asynccontextmanager

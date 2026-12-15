@@ -6,10 +6,13 @@ Solution-wide rules only. Everything project-specific lives next to the project 
 | --- | --- |
 | `Api/` | [`Api/AGENTS.md`](Api/AGENTS.md) → `Api/docs/*.md` |
 | `Core/` · `Dal/` · `Bll/` | that tier's own [`Core/AGENTS.md`](Core/AGENTS.md) · [`Dal/AGENTS.md`](Dal/AGENTS.md) · [`Bll/AGENTS.md`](Bll/AGENTS.md), plus `Api/AGENTS.md` for the cross-tier rules |
+| `Integration/` | [`Integration/AGENTS.md`](Integration/AGENTS.md) — the services outside the solution, reached over HTTP |
 | `Ai/` | [`Ai/AGENTS.md`](Ai/AGENTS.md) |
 | `Web/` | [`Web/AGENTS.md`](Web/AGENTS.md) (Angular v22 rules + the repo-specific block at the end) |
 
 In short: the backend is **3-tier + Core** (`Api → Bll → Dal → Core`, one-way, `Core` depends on nothing), auth is **ASP.NET Core Identity**, EF mapping is **`IEntityTypeConfiguration<T>`** only, validation is **FluentValidation** only. The reasoning and the edge cases are in `Api/docs/` and in each tier's own `AGENTS.md`.
+
+`Integration/` sits beside `Dal/` rather than above it: it is the other way out of the solution. `Dal` reaches the database, `Integration` reaches a service that is not ours — today the Python app of `Ai/`. Both are addressed through a `Core` interface, so `Bll` references neither.
 
 The saved entries of the Positions tab live in Postgres (the `db` service of `compose.yaml`), one table per kind — `positions` carries the body part, `poses` the root offset, `moves` the steps; the entry itself is a `jsonb` column in each. The SPA reads them through `GET /api/library` and writes them back one entry at a time.
 
@@ -21,7 +24,8 @@ The saved entries of the Positions tab live in Postgres (the `db` service of `co
 - `/Bll/` — `Bll.csproj` (net10.0), services and FluentValidation validators.
 - `/Core/` — `Core.csproj` (net10.0), entities, DTOs, interfaces; no packages, no project references.
 - `/Dal/` — `Dal.csproj` (net10.0), the `DbContext`, the fluent configurations, the repositories and `Migrations/`.
-- `/Ai/` — `Ai.csproj` (net10.0 class library), empty so far.
+- `/Ai/` — `Ai.csproj` (net10.0 class library), empty so far, next to the Python app in `Ai/api/`.
+- `/Integration/` — `Integration.csproj` (net10.0), the HTTP clients of the services outside the solution.
 - `/Web/` — holds **both** `Web.csproj` (net10.0) and an Angular 22 SPA at the same directory level. `package.json`, `angular.json` and `src/` sit next to the csproj.
 
 See [`Api/docs/adding-tiers.md`](Api/docs/adding-tiers.md) for how the tier projects were created.
@@ -49,6 +53,11 @@ the container:
 docker compose up --build        # http://localhost:4200 SPA · :5210 API · :5432 Postgres
 docker compose -f compose.yaml up   # base file alone: built image, no dev wiring
 ```
+
+The Python app of `Ai/` is deliberately not a service: it needs Anthropic credentials, so it is
+started by hand (`uvicorn app.main:app --reload --port 5300` from `Ai/api/`) and the containerised
+API reaches it at `host.docker.internal:5300`. `POST /api/decompose` answers 504 until it is up;
+nothing else in the stack depends on it.
 
 A one-shot `migrate` service runs `dotnet ef database update` and has to exit 0 before `api` starts,
 so a clean checkout works on the first `up`. The containers keep their own `bin/obj` and

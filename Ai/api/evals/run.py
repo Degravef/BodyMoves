@@ -9,9 +9,9 @@ constraints have to mention.
     python -m evals.run              # every case, from Ai/api/
     python -m evals.run weight bu    # only the cases whose name contains "weight" or "bu"
 
-One model call per case, so it needs credentials (`ANTHROPIC_API_KEY`, or an `ant auth login`
-profile) and it costs something. Exits non-zero as soon as one case fails, which is what makes it
-usable from a script.
+One model call per case, so it needs credentials — `Ai/api/.env`, an exported
+`ANTHROPIC_API_KEY`, or an `ant auth login` profile — and it costs something. Exits non-zero as
+soon as one case fails, which is what makes it usable from a script.
 """
 
 from __future__ import annotations
@@ -24,9 +24,12 @@ from typing import List, Optional, Sequence, Tuple
 
 import anthropic
 
-from app.core.config import get_settings
+from app.core.config import get_settings, load_env
 from app.schemas.decompose import Decomposition
 from app.services.decompose import decompose_description
+
+# The other entry point of the app: it opens its own client, so it loads the file itself.
+load_env()
 
 CASES = Path(__file__).with_name("cases.json")
 

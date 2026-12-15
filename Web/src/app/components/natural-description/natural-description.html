@@ -43,10 +43,38 @@
     </button>
 
     <div class="nd-status" role="status" aria-live="polite">
-      @let result = status();
-      @if (result) {
-        <p [class.warn]="result.failed">{{ result.text }}</p>
+      @let outcome = status();
+      @if (outcome) {
+        <p [class.warn]="outcome.failed">{{ outcome.text }}</p>
       }
     </div>
+
+    @let decomposition = result();
+    @if (decomposition) {
+      <div class="nd-result">
+        @if (decomposition.parts.length) {
+          <h4 class="nd-result-title">{{ i18n.t('nd_parts') }}</h4>
+          <ul class="nd-list">
+            @for (description of decomposition.parts; track $index) {
+              <li>
+                <span class="nd-result-part">{{ partLabel(description) }}</span>
+                {{ description.description }}
+              </li>
+            }
+          </ul>
+        }
+        @if (decomposition.constraints.length) {
+          <h4 class="nd-result-title">{{ i18n.t('nd_constraints') }}</h4>
+          <ul class="nd-list">
+            @for (constraint of decomposition.constraints; track $index) {
+              <li>{{ constraint }}</li>
+            }
+          </ul>
+        }
+        @if (!decomposition.parts.length && !decomposition.constraints.length) {
+          <p class="muted">{{ i18n.t('nd_nothing') }}</p>
+        }
+      </div>
+    }
   </div>
 </section>

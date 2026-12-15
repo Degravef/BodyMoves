@@ -28,7 +28,26 @@ of `docs/structure.md`. `decompose` is the one feature so far, and reads top to 
 | `app/schemas/decompose.py` | `DecomposeRequest`, `Decomposition` — the shape in and the shape out |
 | `app/services/decompose.py` | the model call, and `SYSTEM_PROMPT` while it is the only prompt |
 | `app/llm/client.py` | the one Anthropic client, opened by the `lifespan`, injected with `Claude` |
-| `app/core/config.py` | the model name and the token cap, overridable with `BODYMOVES_AI_*` |
+| `app/core/config.py` | the model name and the token cap (`BODYMOVES_AI_*`), and `load_env()` |
+
+### Credentials
+
+`Ai/api/.env` holds the key. It is git-ignored — `.gitignore` catches `.env` at any depth — and
+`.env.example` next to it is the committed template; a new key goes in both, the value in only one.
+
+`load_env()` in `app/core/config.py` puts the file into the process environment, and the two entry
+points call it before anything reads: `app/main.py`, which uvicorn imports, and `evals/run.py`,
+which opens its own client. The file is located from `config.py` rather than from the working
+directory, so neither command cares where it was launched from.
+
+Nothing is read out of the file by hand. The key stays a plain `ANTHROPIC_API_KEY` that the SDK
+resolves itself, which is what keeps an `ant auth login` profile working when there is no `.env` at
+all — leave the line out rather than setting it empty, or the SDK sends the empty key and gets a
+401. An exported variable wins over the file, so `ANTHROPIC_API_KEY=… uvicorn …` and a CI secret
+both override it without an edit.
+
+Credentials are read once, at start-up, and they are why nothing is wired into `compose.yaml`: the
+app is started by hand even in dev mode.
 
 ### `POST /v0/decompose`
 
@@ -56,13 +75,22 @@ The shape is not parsed out of prose: `Decomposition` is a Pydantic model passed
 
 ```bash
 python3.12 -m venv .venv && . .venv/bin/activate    # Python 3.11+; the system python3 is 3.9
-pip install -r requirements.txt               # both from Ai/api/
+pip install -r requirements.txt               # all four from Ai/api/
+cp .env.example .env                          # then fill in ANTHROPIC_API_KEY
 uvicorn app.main:app --reload --port 5300
 ```
 
-Credentials resolve the usual way (`ANTHROPIC_API_KEY`, or an `ant auth login` profile) and are
-read once, at startup. Nothing is wired into `compose.yaml` yet, and the `Api/` project does not
-call this route.
+The SPA does not call this route — the .NET API does, and is its only caller.
+`POST /api/decompose` on `Api/` goes `DecomposeController → DecomposeService (Bll) →
+DecomposeClient (Integration) → POST /v0/decompose` here, so the browser talks to one host and the
+credentials never leave this process. `Ai:BaseUrl` in `Api/appsettings.json` is where it looks
+(`http://localhost:5300`), and `compose.override.yaml` overrides it with `Ai__BaseUrl` pointing at
+`host.docker.internal` so the containerised API reaches a uvicorn running on the host. Until one
+is running, that route answers 504 and nothing else in the API is affected.
+
+A change to `DecomposeRequest` or `Decomposition` is a change to `Core/Dtos/DecomposeDtos.cs` and
+to `Web/src/app/services/pose-api.ts` in the same commit — three declarations of one wire shape,
+and the evals below only catch the half that is on this side.
 
 ### Golden cases
 

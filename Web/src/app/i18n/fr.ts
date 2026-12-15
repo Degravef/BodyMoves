@@ -152,13 +152,17 @@ export const fr: Dict = {
     view_footR: 'Pied droit',
     part_foot: 'Pied',
     nd_title: 'Description naturelle',
-    nd_intro: 'Décrivez la position avec vos mots : l’API la transforme en pose.',
+    nd_intro:
+      'Décrivez la position avec vos mots : l’API la découpe en ce que fait chaque partie du corps.',
     nd_text_label: 'Description',
     nd_text_placeholder: 'ex. bras droit levé, paume vers l’avant…',
     nd_submit: 'Générer',
     nd_sending: 'Envoi…',
-    nd_sent: 'Description envoyée pour : {part}.',
-    nd_failed: 'L’API est injoignable : {error}',
+    nd_done: 'Découpée en {parts} descriptions de parties et {constraints} contraintes.',
+    nd_parts: 'Parties du corps',
+    nd_constraints: 'Corps entier',
+    nd_nothing: 'Rien n’a été reconnu dans cette description.',
+    nd_failed: 'Impossible de découper la description : {error}',
   },
 
   positionNames: {

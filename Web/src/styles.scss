@@ -825,6 +825,27 @@ summary small {
 .nd-status p {
   margin-top: 8px;
 }
+/* the decomposition the API answered with: per-part descriptions, then the global constraints */
+.nd-result {
+  font-size: 12px;
+}
+.nd-result-title {
+  margin: 12px 0 4px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.nd-list {
+  margin: 0;
+  padding-left: 18px;
+}
+.nd-list li {
+  margin-bottom: 4px;
+}
+.nd-result-part {
+  font-weight: 600;
+}
 
 .crumbs {
   display: flex;

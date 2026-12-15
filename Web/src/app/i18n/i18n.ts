@@ -60,6 +60,12 @@ export class I18n {
   );
   readonly lang = this._lang.asReadonly();
 
+  /**
+   * The bare two-letter code the API's `language` field takes. The SPA's own codes carry a region
+   * (`fr-BE`, `nl-BE`) because that is what the browser offers; the API wants a language.
+   */
+  readonly langCode = computed(() => this._lang().split('-')[0]);
+
   private readonly dict = computed(() => DICTS[this._lang()]);
 
   setLang(code: string) {

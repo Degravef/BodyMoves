@@ -6,6 +6,7 @@ using Core.Interfaces;
 using Dal;
 using Dal.Repositories;
 using FluentValidation;
+using Integration.Ai;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -23,7 +24,19 @@ builder.Services.AddScoped<IPositionService, PositionService>();
 builder.Services.AddScoped<IPoseService, PoseService>();
 builder.Services.AddScoped<IMoveService, MoveService>();
 builder.Services.AddScoped<ILibraryService, LibraryService>();
+builder.Services.AddScoped<IDecomposeService, DecomposeService>();
 builder.Services.AddValidatorsFromAssemblyContaining<SavePositionValidator>();
+
+// ---- Integration: the Python app of Ai/ (see Ai/AGENTS.md), the only thing reached over HTTP.
+// "Ai:BaseUrl" is where it answers; compose overrides it with Ai__BaseUrl so the container finds
+// it as "ai" rather than localhost. The timeout is the one that matters — a model call is slow,
+// and HttpClient's 100 s default would hold a browser request open far longer than it is worth.
+builder.Services.AddHttpClient<IDecomposeClient, DecomposeClient>(client =>
+{
+    var baseUrl = builder.Configuration["Ai:BaseUrl"] ?? "http://localhost:5300";
+    client.BaseAddress = new Uri($"{baseUrl.TrimEnd('/')}/");
+    client.Timeout = TimeSpan.FromSeconds(builder.Configuration.GetValue("Ai:TimeoutSeconds", 60));
+});
 
 // ---- Api
 builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>());
