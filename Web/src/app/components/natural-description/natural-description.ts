@@ -16,8 +16,10 @@ interface Status {
  *
  * What comes back is a decomposition, not a pose: the description split into what each body part
  * does and what holds for the whole body (`POST /api/decompose`, the first step of pose
- * generation). The part selector is the list the generated pose will eventually be saved to; the
- * decomposition finds the parts on its own, so it is not part of the request.
+ * generation), each part carrying the saved positions that already match it — the second step,
+ * and the one that decides how much of the pose has to be generated at all. The part selector is
+ * the list the generated pose will eventually be saved to; the decomposition finds the parts on
+ * its own, so it is not part of the request.
  */
 @Component({
   selector: 'app-natural-description',
@@ -59,6 +61,15 @@ export class NaturalDescription {
 
   protected onDescription(event: Event) {
     this.description.set((event.target as HTMLTextAreaElement).value);
+  }
+
+  /**
+   * A similarity as a whole percentage. It is shown rather than hidden behind a yes/no because
+   * the threshold that separates "this is the same position" from "this merely sounds alike" is
+   * read off these numbers — set `Matching:MinSimilarity` to 0 for a run and they all come back.
+   */
+  protected percent(similarity: number): number {
+    return Math.round(similarity * 100);
   }
 
   /** "Arm · Right", or just "Torso" when the description never named a side. */

@@ -64,6 +64,21 @@ services:
       # container the host answers to host.docker.internal, not to localhost. POST /api/decompose
       # answers 504 while nothing listens there; the rest of the API does not care.
       Ai__BaseUrl: "http://host.docker.internal:5300"
+      # Voyage, for the embeddings the matching step searches with. Compose substitutes this from
+      # VOYAGE_API_KEY in the repository-root .env (git-ignored, see .env.example); empty, the
+      # route answers 502 "refused this API's credentials" rather than quietly finding no match.
+      Voyage__ApiKey: "${VOYAGE_API_KEY:-}"
+      # The matching threshold, passed through under its own name so that one variable works in
+      # both run modes: ASP.NET reads Matching__MinSimilarity straight from the environment when
+      # the API runs on the host, and Compose forwards the same name into the container. Set it in
+      # the repository-root .env, or inline for one run:
+      #   Matching__MinSimilarity=0 docker compose up api
+      # 0 turns the threshold off, which is how it gets tuned — every part then comes back with
+      # its nearest neighbours and their scores, and the SPA panel shows them.
+      # The defaults mirror appsettings.json; they are written out because Compose has no way to
+      # leave a mapped variable unset, and an empty string is not a double.
+      Matching__MinSimilarity: "${Matching__MinSimilarity:-0.7}"
+      Matching__MaxMatches: "${Matching__MaxMatches:-3}"
     ports:
       - "5210:8080"
     depends_on:

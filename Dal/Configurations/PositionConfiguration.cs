@@ -1,7 +1,9 @@
 using Core.Constants;
 using Core.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Pgvector;
 
 namespace Dal.Configurations;
 
@@ -38,8 +40,30 @@ public class PositionConfiguration : IEntityTypeConfiguration<Position>
                .HasColumnType("jsonb")
                .IsRequired();
 
+        // The description as a vector. Core holds a float[] and knows nothing of pgvector, so the
+        // conversion to the provider's type happens here — the same split as Joints, which is a
+        // string there and jsonb here.
+        builder.Property(p => p.Embedding)
+               .HasColumnName("embedding")
+               .HasColumnType($"vector({Embeddings.Dimensions})")
+               .HasConversion(
+                   v => new Vector(v),
+                   v => v.ToArray(),
+                   // A converted array needs a comparer, or EF compares the references and misses
+                   // an embedding written into the array of a tracked entity. The hash only has to
+                   // agree with the equality above, so three values stand in for a thousand.
+                   new ValueComparer<float[]>(
+                       (a, b) => a!.SequenceEqual(b!),
+                       v => v.Length == 0 ? 0 : HashCode.Combine(v.Length, v[0], v[v.Length - 1]),
+                       v => v.ToArray()));
+
         // The Positions tab always reads one part at a time.
         builder.HasIndex(p => p.Part).HasDatabaseName("ix_positions_part");
+
+        // No vector index, deliberately. HNSW pays for itself in the tens of thousands of rows; a
+        // library of this size is an exact scan of a few hundred vectors behind the part filter
+        // above, which is both faster to reach and exact rather than approximate. Adding one later
+        // is a migration of one line and changes nothing else.
 
         // Postgres checks the part itself, so a bad row cannot be written around the API.
         builder.ToTable(t => t.HasCheckConstraint(

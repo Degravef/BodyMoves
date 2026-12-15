@@ -843,6 +843,21 @@ summary small {
 .nd-list li {
   margin-bottom: 4px;
 }
+.nd-matches,
+.nd-no-match {
+  margin: 0.15rem 0 0 0;
+  padding-left: 0.9rem;
+  font-size: 0.85em;
+  list-style: none;
+}
+
+/* One arrow per line, drawn rather than written, so the three dictionaries hold only words. */
+.nd-matches li::before,
+.nd-no-match::before {
+  content: '\21B3\00A0';
+  opacity: 0.6;
+}
+
 .nd-result-part {
   font-weight: 600;
 }

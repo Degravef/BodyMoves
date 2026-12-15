@@ -1,6 +1,11 @@
 ﻿services:
   db:
-    image: postgres:18-alpine
+    # pgvector's own image rather than the stock postgres one: positions.embedding is a
+    # vector(1024), and the extension does not ship with Postgres. Same major version, so the
+    # cluster layout below is unchanged — but it is Debian where the old image was Alpine, which
+    # is a different libc and therefore different collations. Recreate the volume
+    # (docker compose down -v) rather than carrying an Alpine cluster into it.
+    image: pgvector/pgvector:pg18
     container_name: bodymoves-db
     restart: unless-stopped
     environment:

@@ -20,7 +20,7 @@ The `WeatherForecast` scaffold from `dotnet new webapi` is gone. What is there n
 
 | Folder | Holds |
 | --- | --- |
-| `Controllers/` | `PositionsController`, `PosesController`, `MovesController` (CRUD under `/api/…`), `LibraryController` (`GET /api/library` — the three lists in one document, which is what the SPA loads on start-up) and `DecomposeController` (`POST /api/decompose`) |
+| `Controllers/` | `PositionsController` (CRUD plus `POST /api/positions/reembed`), `PosesController`, `MovesController` (CRUD under `/api/…`), `LibraryController` (`GET /api/library` — the three lists in one document, which is what the SPA loads on start-up) and `DecomposeController` (`POST /api/decompose`) |
 | `Filters/` | `ValidationFilter` — runs the `Bll` validator for every bound argument that has one, so an action is only entered with a valid body |
 | `Handlers/` | `DomainExceptionHandler` — `NotFoundException` → 404, `ConflictException` → 409, `UpstreamException` → the status it carries (429 / 502 / 504), in one place |
 
@@ -35,19 +35,76 @@ dotnet build BodyMoves.slnx
 
 ### `POST /api/decompose`
 
-The front door of the Python app of [`Ai/`](../Ai/AGENTS.md). It reads
+The first two steps of pose generation, behind one route. It reads
 `{ "description": "...", "language": "fr" | "en" | "nl" | null }` — what the inspector's
-natural-description form sends — and answers with the description split in two:
-`{ "parts": [{ "part", "side", "description" }], "constraints": ["..."] }`.
+natural-description form sends — and answers with the description split per body part, each part
+carrying the saved positions that already match it:
 
-The chain is `DecomposeController → IDecomposeService` (`Bll/Services/DecomposeService`) →
-`IDecomposeClient` (`Integration/Ai/DecomposeClient`) → `POST /v0/decompose`. The SPA never calls
-the Python app directly, so it talks to one host and the Anthropic credentials stay backend-side.
+```json
+{
+  "parts": [{
+    "part": "hand", "side": "right", "description": "Main droite fermée en poing.",
+    "matches": [{ "id": "user:…", "part": "hand", "description": "Poing", "similarity": 0.81 }]
+  }],
+  "constraints": ["Posture gong bu."]
+}
+```
+
+An empty `matches` is the answer that means "nothing saved resembles this", and it is what the
+step after this one — generating the part — will key off. The full pipeline this route is growing
+into is: decompose, match, generate what is missing, recompose, check the joint and gravity
+constraints, loop. Steps one and two are here; the orchestration lives in `Bll`, which is why
+matching is `IPositionMatchService` and not something hung off the controller.
+
+Two chains, both from `DecomposeService`:
+
+| Step | Chain |
+| --- | --- |
+| split | `IDecomposeService` → `IDecomposeClient` (`Integration/Ai/DecomposeClient`) → `POST /v0/decompose` |
+| match | `IPositionMatchService` → `IEmbeddingClient` (`Integration/Voyage/VoyageClient`) for one batched call, then `IPositionRepository.FindNearestAsync` per part |
+
+The SPA never calls either outside service directly, so it talks to one host and no credential
+leaves the backend.
 
 `Ai:BaseUrl` (`http://localhost:5300` by default) and `Ai:TimeoutSeconds` configure the typed
 client in `Program.cs`. The Python app is **not** a compose service — it needs credentials and is
 started by hand — so the route answers 504 until `uvicorn app.main:app --port 5300` is running in
 `Ai/api/`; `compose.override.yaml` points the containerised API at the host for that.
+
+`Voyage:Model`, `Voyage:TimeoutSeconds` and `Matching:MinSimilarity` / `Matching:MaxMatches` are
+the other knobs. **A failing embedding fails the whole route** rather than answering with no
+matches: a silent empty match is read downstream as "generate it", which pays a model call to
+re-create a position that already exists — the exact cost this step exists to avoid.
+
+`Matching:MinSimilarity` (0.7) has no right value known in advance: a stored description is what a
+user called an entry and a part description is what the decomposition wrote, so the two registers
+do not score the way two paraphrases would. Err high — a wrong reuse is a wrong pose, a miss is
+only a generation.
+
+It is tuned by turning it off. Set it to 0 for a run: every part then comes back with its nearest
+neighbours and their scores, the SPA panel shows them, and the threshold is read off those
+numbers. `appsettings.json` holds the default, and the environment overrides it under the name
+ASP.NET gives it — the same variable in both run modes, so there is one name to remember:
+
+```bash
+Matching__MinSimilarity=0 dotnet run --project Api/Api.csproj   # on the host
+Matching__MinSimilarity=0 docker compose up api                 # in Compose
+```
+
+`compose.override.yaml` forwards `Matching__MinSimilarity` and `Matching__MaxMatches` into the
+container, so the repository-root `.env` works too (see `.env.example`). They are written there
+with their defaults spelled out rather than left blank: Compose cannot leave a mapped variable
+unset, and an empty string is not a `double` — the binder would throw at start-up.
+
+### `POST /api/positions/reembed`
+
+The one-shot that gives an embedding to the positions saved before the column existed. Answers
+`{ "embedded": n }`; a second run answers 0, because a position written since is embedded as it is
+written — and refuses to be written if it cannot be. Run it once after the migration:
+
+```bash
+curl -X POST http://localhost:5210/api/positions/reembed
+```
 
 The connection string is `ConnectionStrings:BodyMoves` in `appsettings.json`; `compose.yaml` overrides it
 with `ConnectionStrings__BodyMoves` so the containerised API reaches the database as `db` rather than

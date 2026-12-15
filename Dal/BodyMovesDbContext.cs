@@ -18,6 +18,13 @@ public class BodyMovesDbContext(DbContextOptions<BodyMovesDbContext> options) : 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        // pgvector, for the embedding column of positions. Declared here rather than in a
+        // configuration because it is a property of the database and not of one entity; the
+        // migration turns it into CREATE EXTENSION. The image has to carry it —
+        // compose.yaml runs pgvector/pgvector:pg18, not the stock postgres image.
+        builder.HasPostgresExtension("vector");
+
         builder.ApplyConfigurationsFromAssembly(typeof(BodyMovesDbContext).Assembly);
     }
 }

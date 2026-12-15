@@ -11,7 +11,7 @@ namespace Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
-public class PositionsController(IPositionService positions) : ControllerBase
+public class PositionsController(IPositionService positions, IEmbeddingBackfillService backfill) : ControllerBase
 {
     /// <summary>Every saved position, or only those of one body part.</summary>
     [HttpGet]
@@ -51,4 +51,15 @@ public class PositionsController(IPositionService positions) : ControllerBase
         await positions.DeleteAsync(id, ct);
         return NoContent();
     }
+
+    /// <summary>
+    /// Embeds the positions saved before the <c>embedding</c> column existed, so that the matching
+    /// step can see them. Run it once after the migration.
+    ///
+    /// Nothing calls it on its own and it is not idempotent-by-accident: a position written since
+    /// is embedded as it is written, so a second run finds nothing to do and answers 0.
+    /// </summary>
+    [HttpPost("reembed")]
+    public async Task<ActionResult<BackfillResultDto>> Reembed(CancellationToken ct) =>
+        Ok(new BackfillResultDto(await backfill.BackfillAsync(ct)));
 }

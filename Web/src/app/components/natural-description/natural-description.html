@@ -59,6 +59,22 @@
               <li>
                 <span class="nd-result-part">{{ partLabel(description) }}</span>
                 {{ description.description }}
+                @if (description.matches.length) {
+                  <ul class="nd-matches">
+                    @for (match of description.matches; track match.id) {
+                      <li>
+                        {{
+                          i18n.t('nd_match', {
+                            name: match.description,
+                            score: percent(match.similarity),
+                          })
+                        }}
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="nd-no-match muted">{{ i18n.t('nd_no_match') }}</p>
+                }
               </li>
             }
           </ul>

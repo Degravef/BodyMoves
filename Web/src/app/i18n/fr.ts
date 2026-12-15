@@ -163,6 +163,8 @@ export const fr: Dict = {
     nd_constraints: 'Corps entier',
     nd_nothing: 'Rien n’a été reconnu dans cette description.',
     nd_failed: 'Impossible de découper la description : {error}',
+    nd_match: 'déjà en bibliothèque : « {name} » ({score} %)',
+    nd_no_match: 'aucune position enregistrée ne correspond',
   },
 
   positionNames: {

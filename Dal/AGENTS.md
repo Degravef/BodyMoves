@@ -16,13 +16,14 @@
 
 ## This project
 
-`Dal.csproj` — net10.0 class library, references `Core`, carries `Npgsql.EntityFrameworkCore.PostgreSQL`.
+`Dal.csproj` — net10.0 class library, references `Core`, carries `Npgsql.EntityFrameworkCore.PostgreSQL`
+and `Pgvector.EntityFrameworkCore`.
 
 `BodyMovesDbContext` maps three tables, one per kind of entry in the Positions tab:
 
 | Table | Columns |
 | --- | --- |
-| `positions` | `id`, `part` (hand / arm / leg / foot / torso), `description`, `joints` **jsonb** |
+| `positions` | `id`, `part` (hand / arm / leg / foot / torso), `description`, `joints` **jsonb**, `embedding` **vector(1024)**, nullable |
 | `poses` | `id`, `description`, `joints` **jsonb**, `root` **jsonb** |
 | `moves` | `id`, `description`, `steps` **jsonb** |
 
@@ -31,7 +32,31 @@ written around the API. A move's steps reference a pose by id but are deliberate
 a step may name a built-in pose, which lives in the SPA and has no row — `SaveMoveValidator` checks the
 ones that do.
 
-The database itself runs in the `db` service of `compose.yaml` (Postgres 18).
+### `positions.embedding`
+
+`description` as a vector, so that a part description coming out of a decomposition can be matched
+against a saved position without the two using the same words. `Core` holds a plain `float[]`; the
+conversion to pgvector's own type is a value converter in `PositionConfiguration`, the same split
+as `Joints`, which is a `string` there and `jsonb` here. A converted array also needs a
+`ValueComparer`, or EF compares references and misses a vector written in place.
+
+`OnModelCreating` declares `HasPostgresExtension("vector")` — a property of the database rather
+than of one entity, which is why it is the one mapping line not in a configuration class. The
+migration turns it into `CREATE EXTENSION`, so **the image has to carry pgvector**: `compose.yaml`
+runs `pgvector/pgvector:pg18`, not the stock `postgres:18`.
+
+**There is no vector index, deliberately.** HNSW pays for itself in the tens of thousands of rows;
+a library of this size is an exact scan of a few hundred vectors behind the `ix_positions_part`
+filter, which is both quicker to reach and exact rather than approximate. Adding one later is a
+one-line migration and changes no code.
+
+`FindNearestAsync` is raw SQL and not LINQ: the property reaches the provider through a value
+converter, and EF cannot translate a distance operator across one. `<=>` is cosine distance, so
+`1 - (a <=> b)` is cosine similarity. Rows with no embedding are excluded rather than ranked last —
+they are unknown, not distant — and `POST /api/positions/reembed` is what empties that set after
+this migration.
+
+The database itself runs in the `db` service of `compose.yaml` (Postgres 18, pgvector image).
 
 ```bash
 docker compose up -d db

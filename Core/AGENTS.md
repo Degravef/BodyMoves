@@ -21,15 +21,21 @@ The two rules that keep this true in practice are fluent EF mapping (see `data-a
 
 | Folder | Holds |
 | --- | --- |
-| `Constants/` | `BodyParts` (hand, arm, leg, foot, torso), `Sides` and `Languages` (the wire values the decomposition uses), and `LibraryFormat` (the `kungfu-positions` envelope and its limits) |
+| `Constants/` | `BodyParts` (hand, arm, leg, foot, torso), `Sides` and `Languages` (the wire values the decomposition uses), `LibraryFormat` (the `kungfu-positions` envelope and its limits), and `Embeddings` (the vector width every tier has to agree on, plus `EmbeddingKind`) |
 | `Entities/` | `Position`, `Pose`, `Move` — the rows of the three tables |
-| `Dtos/` | the wire shapes, plus `LibraryDto` (the three lists under one envelope) and the decomposition ones (`DecomposeDescriptionDto`, `DecompositionDto`, `PartDescriptionDto`) |
-| `Interfaces/` | one repository and one service contract per entity, plus `ILibraryService`, `IDecomposeService` (implemented in `Bll`) and `IDecomposeClient` (implemented in `Integration`) |
+| `Dtos/` | the wire shapes, plus `LibraryDto` (the three lists under one envelope), the decomposition ones (`DecomposeDescriptionDto`, `DecompositionDto`, `PartDescriptionDto`) and the matching ones (`PositionMatchDto`, `PartMatchesDto`, `MatchedDecompositionDto`) |
+| `Interfaces/` | one repository and one service contract per entity, plus `ILibraryService`, `IDecomposeService`, `IPositionMatchService`, `IEmbeddingBackfillService` (implemented in `Bll`) and `IDecomposeClient`, `IEmbeddingClient` (implemented in `Integration`) |
+| `Options/` | `MatchingOptions` — the similarity threshold and how many neighbours a part comes back with. A plain record, bound from configuration in `Api/Program.cs` and handed down: no tier below `Api` reads settings, because reading them needs a package |
 | `Exceptions/` | `NotFoundException`, `ConflictException` — turned into 404 / 409 by `Api` — and `UpstreamException`, which carries the status a failing outside service should be reported as |
 
 The two decomposition interfaces are the pattern worth copying: a service contract for the tier
 above and a client contract for the tier beside, both declared here, so `Bll` can call an outside
 service without referencing the project that reaches it.
+
+`Position.Embedding` follows the same rule as the `jsonb` payloads below: it is a plain
+`float[]`, and only `Dal` knows it is a `vector(1024)` column. Its width is
+`Constants.Embeddings.Dimensions` rather than a setting, because it is baked into the column —
+changing it is a migration, not a configuration change.
 
 The `jsonb` payloads are modelled twice on purpose: entities carry the raw JSON **text** (a `string`, so
 `Core` needs no serializer), DTOs carry a `JsonElement` so the API emits real JSON rather than an escaped

@@ -23,4 +23,18 @@ public class Position
     /// <c>{ "elbow": { "flex": 115 }, "shoulder": { "flex": 50, "abd": -8 } }</c>.
     /// </summary>
     public string Joints { get; set; } = "{}";
+
+    /// <summary>
+    /// <see cref="Description"/> as a vector, so that a description coming out of a decomposition
+    /// can be matched against this one without the two having to use the same words.
+    ///
+    /// A plain <c>float[]</c> for the same reason <see cref="Joints"/> is a plain string: the tier
+    /// that mapped it is the only one that knows it is a <c>vector(1024)</c> column, and
+    /// <c>Core</c> takes no package to say so. Its width is
+    /// <see cref="Constants.Embeddings.Dimensions"/>.
+    ///
+    /// <c>null</c> only for a row written before the column existed — a position saved since is
+    /// embedded as it is written. <c>POST /api/positions/reembed</c> fills those in.
+    /// </summary>
+    public float[]? Embedding { get; set; }
 }

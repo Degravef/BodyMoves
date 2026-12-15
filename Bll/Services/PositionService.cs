@@ -1,3 +1,4 @@
+using Core.Constants;
 using Core.Dtos;
 using Core.Entities;
 using Core.Exceptions;
@@ -6,7 +7,14 @@ using Core.Interfaces;
 namespace Bll.Services;
 
 /// <inheritdoc cref="IPositionService"/>
-public class PositionService(IPositionRepository repository) : IPositionService
+///
+/// <remarks>
+/// A write embeds the description, and fails if it cannot. That is deliberate: a position saved
+/// without an embedding is invisible to the matching step, and invisible reads there as "nothing
+/// like this exists" — so the next generation would pay a model call to re-create it. Losing the
+/// save is the cheaper failure, and the only one the user can see.
+/// </remarks>
+public class PositionService(IPositionRepository repository, IEmbeddingClient embeddings) : IPositionService
 {
     internal static PositionDto ToDto(Position p) =>
         new(p.Id, p.Part, p.Description, Json.ToElement(p.Joints));
@@ -28,6 +36,7 @@ public class PositionService(IPositionRepository repository) : IPositionService
             Part = dto.Part,
             Description = dto.Description,
             Joints = Json.ToText(dto.Joints, "{}"),
+            Embedding = await EmbedAsync(dto.Description, ct),
         };
         await repository.AddAsync(entity, ct);
         return ToDto(entity);
@@ -36,6 +45,11 @@ public class PositionService(IPositionRepository repository) : IPositionService
     public async Task<PositionDto> UpdateAsync(string id, SavePositionDto dto, CancellationToken ct = default)
     {
         var entity = await repository.GetAsync(id, ct) ?? throw new NotFoundException("position", id);
+
+        // Only when the text it was computed from moved — or when the row predates the column and
+        // the backfill never ran. Re-embedding an unchanged description is a call for nothing.
+        if (entity.Description != dto.Description || entity.Embedding is null)
+            entity.Embedding = await EmbedAsync(dto.Description, ct);
 
         entity.Part = dto.Part;
         entity.Description = dto.Description;
@@ -48,4 +62,12 @@ public class PositionService(IPositionRepository repository) : IPositionService
     {
         if (!await repository.DeleteAsync(id, ct)) throw new NotFoundException("position", id);
     }
+
+    /// <summary>
+    /// As a document: this description is one that gets searched, not one searched with. A failure
+    /// leaves as the client's <see cref="UpstreamException"/> and fails the save — see the remarks
+    /// on the class.
+    /// </summary>
+    private async Task<float[]> EmbedAsync(string description, CancellationToken ct) =>
+        (await embeddings.EmbedAsync([description], EmbeddingKind.Document, ct))[0];
 }

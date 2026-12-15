@@ -162,6 +162,8 @@ export const nl: Dict = {
     nd_constraints: 'Hele lichaam',
     nd_nothing: 'Er is niets herkend in die beschrijving.',
     nd_failed: 'Kon niet worden opgesplitst: {error}',
+    nd_match: 'al in de bibliotheek: “{name}” ({score} %)',
+    nd_no_match: 'geen opgeslagen houding komt overeen',
   },
 
   positionNames: {

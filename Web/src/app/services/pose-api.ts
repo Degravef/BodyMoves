@@ -7,11 +7,27 @@ import { Part } from '../core/positions';
 /** Which side a part description is about; `null` for the torso and when the text never says one. */
 export type Side = 'left' | 'right';
 
-/** What one description says about one body part — the wire shape of `PartDescriptionDto`. */
+/** A saved position that already looks like a part description — `PositionMatchDto`. */
+export interface PositionMatch {
+  id: string;
+  part: Part;
+  description: string;
+  /** Cosine similarity in [0, 1], 1 being identical. The API only sends those above its threshold. */
+  similarity: number;
+}
+
+/**
+ * What one description says about one body part, with what the library already holds for it —
+ * the wire shape of `PartMatchesDto`.
+ *
+ * `matches` is ordered best first and is empty when nothing saved resembles the description, which
+ * is the answer that means "this part has to be generated".
+ */
 export interface PartDescription {
   part: Part;
   side: Side | null;
   description: string;
+  matches: PositionMatch[];
 }
 
 /**
