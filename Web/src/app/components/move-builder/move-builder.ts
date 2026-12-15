@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { MoveStep, POSES, POSE_ORDER } from '../../core/poses';
+import { MoveStep } from '../../core/poses';
+import { isBuiltin } from '../../core/positions';
 import { DURATION, MAX_STEPS, StoredMove } from '../../core/positions';
 import { I18n } from '../../i18n/i18n';
 import { LibraryStore } from '../../services/library-store';
@@ -25,14 +26,17 @@ export class MoveBuilder {
   private readonly editingId = signal<string | null>(null);
   protected readonly name = signal('');
   protected readonly steps = signal<MoveStep[]>([]);
-  protected readonly addChoice = signal(POSE_ORDER[1]);
+  protected readonly addChoice = signal('builtin:pose:guard');
 
   protected readonly max = MAX_STEPS;
   protected readonly duration = DURATION;
 
   protected readonly options = computed(() => [
-    ...POSE_ORDER.map((key) => ({ key, label: this.i18n.poseLabel(key, POSES[key].label) })),
-    ...this.library.poses().map((p) => ({ key: p.id, label: `★ ${p.name}` })),
+    ...this.library.builtinPoses().map((p) => ({ key: p.id, label: this.i18n.poseLabel(p.id, p.name) })),
+    ...this.library
+      .poses()
+      .filter((p) => !isBuiltin(p))
+      .map((p) => ({ key: p.id, label: `★ ${p.name}` })),
   ]);
 
   protected readonly editing = computed<StoredMove | null>(() => {
@@ -50,13 +54,13 @@ export class MoveBuilder {
   );
 
   protected poseName(key: string) {
-    if (POSES[key]) return this.i18n.poseLabel(key, POSES[key].label);
     const p = this.library.poses().find((x) => x.id === key);
-    return p ? `★ ${p.name}` : this.i18n.t('mv_missing');
+    if (!p) return this.i18n.t('mv_missing');
+    return isBuiltin(p) ? this.i18n.poseLabel(p.id, p.name) : `★ ${p.name}`;
   }
 
   protected missing(key: string) {
-    return !POSES[key] && !this.library.poses().some((p) => p.id === key);
+    return !this.library.poses().some((p) => p.id === key);
   }
 
   protected summary(move: StoredMove) {

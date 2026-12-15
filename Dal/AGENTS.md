@@ -27,6 +27,17 @@ and `Pgvector.EntityFrameworkCore`.
 | `poses` | `id`, `name`, `joints` **jsonb**, `root` **jsonb** |
 | `moves` | `id`, `name`, `steps` **jsonb** |
 
+### The `builtin:` rows
+
+22 positions, 8 poses and one move ship with the app. The `SeedBuiltins` migration inserts them,
+generated from **`Dal/Seed/builtins.json`** — that file is what to edit, and a change there is a
+new migration, because an applied one never changes. Their embeddings are left null on purpose:
+`POST /api/positions/reembed` fills them, and a migration has no business calling a paid service.
+
+They are ordinary rows; what keeps them read-only is `Bll/Builtins.cs`, not the schema. The one
+write they accept is a built-in position's `description`, because that is the text the matching
+step searches against and freezing it would mean a migration for every wording.
+
 `part` is guarded by a check constraint as well as by the validator in `Bll`, so a bad row cannot be
 written around the API. A move's steps reference a pose by id but are deliberately **not** a foreign key:
 a step may name a built-in pose, which lives in the SPA and has no row — `SaveMoveValidator` checks the

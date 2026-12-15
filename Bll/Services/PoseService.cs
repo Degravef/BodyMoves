@@ -39,6 +39,10 @@ public class PoseService(IPoseRepository repository) : IPoseService
     {
         var entity = await repository.GetAsync(id, ct) ?? throw new NotFoundException("pose", id);
 
+        // Nothing of a built-in pose is editable: unlike a position it carries no description,
+        // so there is no text anyone would need to tune.
+        Builtins.RefuseUpdate("pose", id);
+
         entity.Name = dto.Name;
         entity.Joints = Json.ToText(dto.Joints, "{}");
         entity.Root = Json.ToText(dto.Root, Origin);
@@ -48,6 +52,7 @@ public class PoseService(IPoseRepository repository) : IPoseService
 
     public async Task DeleteAsync(string id, CancellationToken ct = default)
     {
+        Builtins.RefuseDelete("pose", id);
         if (!await repository.DeleteAsync(id, ct)) throw new NotFoundException("pose", id);
     }
 }

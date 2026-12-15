@@ -96,8 +96,15 @@ export class I18n {
   /** Display name of a saved position: built-ins are translated by id, user names are shown as typed. */
   positionName = (pos: StoredPosition): string =>
     pos.builtin ? (this.dict().positionNames?.[pos.id] ?? pos.name) : pos.name;
-  moveLabel = (key: string, fallback: string): string => this.dict().moves?.[key] ?? fallback;
-  poseLabel = (key: string, fallback: string): string => this.dict().poses?.[key] ?? fallback;
+  // Built-in entries are rows now, so what reaches these is an id ("builtin:pose:guard") where
+  // it used to be a bare key. The dictionaries keep the bare keys — a translation is about the
+  // pose, not about where the row lives — so the prefix is dropped on the way in.
+  private static readonly bare = (key: string) => key.replace(/^builtin:(pose|move):/, '');
+
+  moveLabel = (key: string, fallback: string): string =>
+    this.dict().moves?.[I18n.bare(key)] ?? fallback;
+  poseLabel = (key: string, fallback: string): string =>
+    this.dict().poses?.[I18n.bare(key)] ?? fallback;
 
   /** Translated { label, short, detail } for a joint definition. */
   jointText = (def: JointDef): JointText => {

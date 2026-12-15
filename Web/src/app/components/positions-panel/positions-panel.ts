@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { ListKey, PARTS, Part, SIDED, StoredPosition } from '../../core/positions';
+import { ListKey, PARTS, Part, SIDED, StoredPosition, isBuiltin } from '../../core/positions';
 import { I18n } from '../../i18n/i18n';
 import { LibraryStore } from '../../services/library-store';
 import { Playback } from '../../services/playback';
@@ -59,7 +59,9 @@ export class PositionsPanel {
       : this.i18n.t('pos_save', { part: this.i18n.t(`part_${this.part()}`).toLowerCase() }),
   );
 
-  protected readonly saved = computed(() => this.library.list(this.part()) as StoredPosition[]);
+  protected readonly saved = computed(
+    () => (this.library.list(this.part()) as StoredPosition[]).filter((p) => !isBuiltin(p)),
+  );
   protected readonly builtins = computed(() => {
     const p = this.bodyPart();
     return p ? this.library.builtins(p) : [];

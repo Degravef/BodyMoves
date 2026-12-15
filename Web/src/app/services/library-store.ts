@@ -19,6 +19,7 @@ import {
   emptyLibrary,
   mergeLibrary,
   movesUsing,
+  isBuiltin,
   parseLibrary,
   partJointNames,
   removePosition,
@@ -26,7 +27,7 @@ import {
   serialize,
   updateMove,
 } from '../core/positions';
-import { MoveStep } from '../core/poses';
+import { BUILTIN_MOVE_ORDER, BUILTIN_POSE_ORDER, MoveStep } from '../core/poses';
 import { ChannelValues } from '../core/stickboy';
 import { I18n } from '../i18n/i18n';
 import { LibraryApi } from './library-api';
@@ -106,8 +107,25 @@ export class LibraryStore {
   }
 
   /** Built-in + saved positions of a body part. */
+  /** The read-only entries of a part — rows like any other, told apart by their id. */
   builtins(part: Part): StoredPosition[] {
-    return allPositions(emptyLibrary(), part);
+    this.revision();
+    return this.lib.positions[part].filter(isBuiltin);
+  }
+
+  /** Built-in poses first, in the bar's order, then whatever the id order gives. */
+  builtinPoses(): StoredPose[] {
+    this.revision();
+    return BUILTIN_POSE_ORDER.map((id) => this.lib.poses.find((p) => p.id === id)).filter(
+      (p): p is StoredPose => !!p,
+    );
+  }
+
+  builtinMoves(): StoredMove[] {
+    this.revision();
+    return BUILTIN_MOVE_ORDER.map((id) => this.lib.moves.find((m) => m.id === id)).filter(
+      (m): m is StoredMove => !!m,
+    );
   }
 
   /** Show a change at once, then send it. A rejected call only flips `apiOk`; nothing is rolled back. */

@@ -161,7 +161,8 @@ export const nl: Dict = {
     nd_parts: 'Lichaamsdelen',
     nd_constraints: 'Hele lichaam',
     nd_nothing: 'Er is niets herkend in die beschrijving.',
-    nd_failed: 'Kon niet worden opgesplitst: {error}',
+    nd_unreachable: 'De API antwoordde niet. Ze start mogelijk opnieuw op; probeer het zo meteen opnieuw.',
+    nd_failed: 'Genereren mislukt: {error}',
     pos_description_label: 'Beschrijving van de houding',
     pos_description_placeholder: 'bv. alle vingers opgerold op de handpalm, duim eroverheen…',
     pos_description_hint:

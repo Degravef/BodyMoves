@@ -61,7 +61,10 @@ builder.Services.AddHttpClient<IDecomposeClient, DecomposeClient>(client =>
 builder.Services
        .AddHttpClient(nameof(VoyageClient), client =>
        {
-           var baseUrl = builder.Configuration["Voyage:BaseUrl"] ?? "https://api.voyageai.com";
+           // MongoDB's host, not Voyage's own: Voyage is theirs now, and the Atlas Embedding API
+           // is where a key issued today is accepted. Same wire, same model names. Regional
+           // variants exist (eu. / us. / aws.) and are a change to Voyage:BaseUrl, nothing more.
+           var baseUrl = builder.Configuration["Voyage:BaseUrl"] ?? "https://ai.mongodb.com";
            client.BaseAddress = new Uri($"{baseUrl.TrimEnd('/')}/");
            client.Timeout = TimeSpan.FromSeconds(builder.Configuration.GetValue("Voyage:TimeoutSeconds", 30));
 

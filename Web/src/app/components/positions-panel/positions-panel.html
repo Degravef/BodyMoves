@@ -73,7 +73,7 @@
 
     <h3>{{ i18n.t('pos_yours') }}</h3>
     @if (saved().length) {
-      <ul class="pos-list">
+      <ul class="pos-list pos-list-saved">
         @for (pos of saved(); track pos.id) {
           <li class="pos-row">
             <span class="pos-name" [title]="displayName(pos)">{{ displayName(pos) }}</span>
@@ -155,7 +155,7 @@
 
     @if (!whole()) {
       <h3>{{ i18n.t('pos_builtin') }}</h3>
-      <ul class="pos-list">
+      <ul class="pos-list pos-list-builtin">
         @for (pos of builtins(); track pos.id) {
           <li class="pos-row">
             <span class="pos-name" [title]="displayName(pos)">{{ displayName(pos) }}</span>

@@ -1,8 +1,8 @@
 # `Integration/` — the services outside the solution
 
 `Integration.csproj` is where the backend talks to something that is not the backend. Today that is
-two things, both reached over HTTP: the Python app of [`Ai/`](../Ai/AGENTS.md), and Voyage, which
-turns a description into a vector.
+two things, both reached over HTTP: the Python app of [`Ai/`](../Ai/AGENTS.md), and the Atlas
+Embedding API, which turns a description into a vector with one of Voyage's models.
 
 The tier exists so that "we call a model" is a detail of one project rather than of every project.
 `Bll` asks for a decomposition and gets a `Core` DTO; it does not know a URL, a status code or a
@@ -35,7 +35,7 @@ in `Api/Program.cs`.
 | Folder | Holds |
 | --- | --- |
 | `Ai/` | `DecomposeClient` — `POST /v0/decompose` on the Python app, behind `IDecomposeClient` |
-| `Voyage/` | `VoyageClient` — `POST /v1/embeddings` on api.voyageai.com, behind `IEmbeddingClient` |
+| `Voyage/` | `VoyageClient` — `POST /v1/embeddings` on ai.mongodb.com, behind `IEmbeddingClient` |
 
 ### `DecomposeClient`
 
@@ -73,9 +73,17 @@ whose `index` cannot be lined up with its text, and a vector of a width other th
 which is the one wrong answer in this chain — it sends the generator off to pay for a position that
 already exists.
 
-`Voyage:BaseUrl`, `Voyage:Model` (default `voyage-4-large`, multilingual because descriptions are
-written in three languages) and `Voyage:TimeoutSeconds` configure the typed client in
+`Voyage:BaseUrl` defaults to `https://ai.mongodb.com` — MongoDB's host, not Voyage's own, which is
+where a key issued today is accepted; the regional variants (`eu.`, `us.`, `aws.`) are a change to
+that setting and nothing else. `Voyage:Model` (default `voyage-4-large`, multilingual because
+descriptions are written in three languages) and `Voyage:TimeoutSeconds` configure the typed client in
 `Api/Program.cs`. **`Voyage:ApiKey` is not in `appsettings.json`**: it comes from user-secrets when
 the API runs on the host, and from `VOYAGE_API_KEY` in the repository-root `.env` (see
-`.env.example`) when it runs in Compose. Without it the call is a 401, which leaves as a 502 saying
-the service refused the credentials — never as an empty result.
+`.env.example`) when it runs in Compose. Without it the call is a 401, which leaves as a 502 —
+never as an empty result.
+
+The two 401s are told apart, because they are answered differently. With no key configured
+`Program.cs` sends no `Authorization` header at all, and the sentence says so
+("no API key configured (Voyage:ApiKey)"); with one that Voyage rejects it says the key was
+refused. Reporting a refusal to someone who never set a key sends them looking for the wrong
+thing.

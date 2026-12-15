@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { Stickboy } from './stickboy';
 import { JOINT_DEFS, JOINT_BY_NAME, GROUND_CONTACTS, childrenOf } from './joint-defs';
-import { BUILTIN, applyPosition, capturePosition, partBaseNames } from './positions';
+import { applyPosition, capturePosition, partBaseNames } from './positions';
+import { BUILTIN } from './builtins.fixture';
 
 const TOES = ['bigtoe', 'toe2', 'toe3', 'toe4', 'toe5'];
 const sb = new Stickboy();

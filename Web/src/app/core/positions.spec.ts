@@ -7,7 +7,6 @@ import {
   Part,
   PARTS,
   SIDED,
-  BUILTIN,
   FORMAT,
   VERSION,
   partBaseNames,
@@ -30,6 +29,7 @@ import {
   loadLibrary,
   countPositions,
 } from './positions';
+import { BUILTIN } from './builtins.fixture';
 
 const wrap = (part, entry) => ({
   format: FORMAT,
@@ -470,7 +470,15 @@ test('merge: whole poses with the same id are replaced, others added with unique
 
 const mfile = (moves, extra = {}) =>
   JSON.stringify({ format: FORMAT, version: 1, positions: {}, moves, ...extra });
-const step = (pose, duration = 0.5) => ({ pose, duration });
+// A step names a pose by its row id. The ones that ship with the app are builtin:pose:*; a saved
+// pose keeps the user: id it was given, so only the short names get the prefix.
+const BUILTIN_KEYS = ['attention', 'guard', 'punch', 'kick', 'knife', 'open', 'chamber', 'roundhouse'];
+const step = (pose, duration = 0.5) => ({
+  pose: BUILTIN_KEYS.includes(pose) ? `builtin:pose:${pose}` : pose,
+  duration,
+});
+/** The same, by the bare key an exported file written before the built-ins moved would carry. */
+const legacyStep = (pose, duration = 0.5) => ({ pose, duration });
 
 test('moves: add / update / unique names / movesUsing / counting', () => {
   const lib = emptyLibrary();
@@ -485,11 +493,11 @@ test('moves: add / update / unique names / movesUsing / counting', () => {
   assert.deepEqual(lib.moves[0], {
     id: a.id,
     name: 'Kicks',
-    steps: [{ pose: 'kick', duration: 1 }],
+    steps: [{ pose: 'builtin:pose:kick', duration: 1 }],
   });
   assert.equal(updateMove(lib, 'nope', 'x', []), null);
-  assert.deepEqual(movesUsing(lib, 'kick'), ['Kicks']);
-  assert.deepEqual(movesUsing(lib, 'open'), []);
+  assert.deepEqual(movesUsing(lib, 'builtin:pose:kick'), ['Kicks']);
+  assert.deepEqual(movesUsing(lib, 'builtin:pose:open'), []);
   assert.ok(removePosition(lib, 'move', b.id));
   assert.ok(renamePosition(lib, 'move', a.id, 'Renamed'));
 });
@@ -497,7 +505,11 @@ test('moves: add / update / unique names / movesUsing / counting', () => {
 test('moves: export → import round-trip, and files without "moves" still import', () => {
   const lib = emptyLibrary();
   addWholePose(lib, 'Mine', { root: { x: 0, z: 0, lift: 0 }, joints: {} }, 'user:p1');
-  addMove(lib, 'Combo', [step('guard', 0.6), step('user:p1', 0.3), step('punch', 0.25)]);
+  addMove(lib, 'Combo', [
+    step('guard', 0.6),
+    { pose: 'user:p1', duration: 0.3 },
+    step('punch', 0.25),
+  ]);
   const r = parseLibrary(serialize(lib));
   assert.deepEqual([r.errors, r.warnings], [[], []]);
   assert.deepEqual(r.library, lib);
@@ -507,6 +519,14 @@ test('moves: export → import round-trip, and files without "moves" still impor
   );
 });
 
+test('moves: a file written before the built-ins moved still imports', () => {
+  // Bare keys were how an exported move named a built-in pose; the same pose is a row called
+  // builtin:pose:guard now, and the importer maps the one onto the other.
+  const r = parseLibrary(mfile([{ name: 'Old', steps: [legacyStep('guard', 0.4)] }]));
+  assert.deepEqual([r.errors, r.warnings], [[], []]);
+  assert.deepEqual(r.library.moves[0].steps, [{ pose: 'builtin:pose:guard', duration: 0.4 }]);
+});
+
 test('moves: import validates steps with exact paths', () => {
   const r = parseLibrary(
     mfile([
@@ -514,7 +534,10 @@ test('moves: import validates steps with exact paths', () => {
       { name: 'Unknown pose', steps: [step('flying')] },
       { name: 'No steps', steps: [] },
       { name: 'Not a list', steps: 'x' },
-      { name: 'Bad duration', steps: [{ pose: 'guard', duration: '1' }, { pose: 'punch' }] },
+      {
+        name: 'Bad duration',
+        steps: [{ pose: 'builtin:pose:guard', duration: '1' }, { pose: 'builtin:pose:punch' }],
+      },
       { name: '', steps: [step('guard')] },
       { name: 'Reserved', id: 'builtin:m', steps: [step('guard')] },
       { name: 'Bad step', steps: [7] },
@@ -528,7 +551,7 @@ test('moves: import validates steps with exact paths', () => {
   const text = r.errors.join('\n');
   assert.match(
     text,
-    /moves\[1\]\.steps\[0\]\.pose: unknown pose "flying" \(built-in: attention, guard/,
+    /moves\[1\]\.steps\[0\]\.pose: unknown pose "flying" \(built-in: builtin:pose:attention, builtin:pose:guard/,
   );
   assert.match(text, /moves\[2\]\.steps: must be a non-empty list/);
   assert.match(text, /moves\[3\]\.steps: must be a non-empty list/);
@@ -538,8 +561,8 @@ test('moves: import validates steps with exact paths', () => {
   assert.match(text, /moves\[6\]\.id: "builtin:" ids are reserved/);
   assert.match(text, /moves\[7\]\.steps\[0\]: must be an object like/);
   assert.deepEqual(r.library.moves[1].steps, [
-    { pose: 'guard', duration: 0.05 },
-    { pose: 'punch', duration: 10 },
+    { pose: 'builtin:pose:guard', duration: 0.05 },
+    { pose: 'builtin:pose:punch', duration: 10 },
   ]);
   assert.equal(r.warnings.length, 2);
   assert.equal(
@@ -579,8 +602,8 @@ test('moves: merge replaces by id, adds new ones, keeps names unique', () => {
   assert.deepEqual(
     lib.moves.map((m) => [m.id, m.name, m.steps[0].pose]),
     [
-      ['user:m1', 'Combo', 'punch'],
-      ['user:m2', 'Combo (2)', 'kick'],
+      ['user:m1', 'Combo', 'builtin:pose:punch'],
+      ['user:m2', 'Combo (2)', 'builtin:pose:kick'],
     ],
   );
 });

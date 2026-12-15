@@ -1,5 +1,5 @@
 import { ChannelDef, JOINT_DEFS, JointDef } from './joint-defs';
-import { POSE_ORDER, MoveStep } from './poses';
+import { BUILTIN_POSE_ORDER, MoveStep } from './poses';
 import { ChannelValues, RootOffset, Stickboy } from './stickboy';
 
 /**
@@ -217,193 +217,14 @@ export function applyPosition(
 
 /* ------------------------------------------------------------------ built-ins */
 
-const fingers = ['index', 'middle', 'ring', 'pinky'];
+/* The ready-made positions used to be declared here, computed by handShape() and toesPose().
+   They are rows of the database since the SeedBuiltins migration — a table compiled into this
+   app could never be searched by the matching step, which is why they moved. They arrive through
+   GET /api/library with everything else and are told apart by their id; their values live in
+   Dal/Seed/builtins.json, and core/builtins.fixture.ts is the copy the geometry suites measure. */
 
-interface HandShapeSpec {
-  mcp: number;
-  pip: number;
-  dip: number;
-  spread?: Record<string, number>;
-  thumb: { cmc: ChannelValues; mcp: ChannelValues; ip: ChannelValues };
-}
-
-function handShape({
-  mcp,
-  pip,
-  dip,
-  spread = {},
-  thumb,
-}: HandShapeSpec): Record<string, ChannelValues> {
-  const j: Record<string, ChannelValues> = {};
-  for (const f of fingers) {
-    j[`${f}_mcp`] = { flex: mcp, spread: spread[f] ?? 0 };
-    j[`${f}_pip`] = { flex: pip };
-    j[`${f}_dip`] = { flex: dip };
-  }
-  j['thumb_cmc'] = thumb.cmc;
-  j['thumb_mcp'] = thumb.mcp;
-  j['thumb_ip'] = thumb.ip;
-  return j;
-}
-
-/** All five toes at once (the big toe has no PIP / DIP: its IP follows `pip`). */
-function toesPose({
-  mtp,
-  pip,
-  dip,
-  spread = {},
-}: {
-  mtp: number;
-  pip: number;
-  dip: number;
-  spread?: Record<string, number>;
-}): Record<string, ChannelValues> {
-  const j: Record<string, ChannelValues> = {};
-  for (const id of ['bigtoe', 'toe2', 'toe3', 'toe4', 'toe5']) {
-    j[`${id}_mtp`] = { flex: mtp, spread: spread[id] ?? 0 };
-    if (id === 'bigtoe') j['bigtoe_ip'] = { flex: pip };
-    else {
-      j[`${id}_pip`] = { flex: pip };
-      j[`${id}_dip`] = { flex: dip };
-    }
-  }
-  return j;
-}
-
-const bi = (
-  part: string,
-  key: string,
-  name: string,
-  joints: Record<string, ChannelValues>,
-): StoredPosition => ({ id: `builtin:${part}:${key}`, name, builtin: true, joints });
-
-/** Ready-made positions (read-only). Names are translated by id, see i18n `positionNames`. */
-export const BUILTIN: Record<Part, StoredPosition[]> = {
-  hand: [
-    bi(
-      'hand',
-      'relaxed',
-      'Relaxed hand',
-      handShape({
-        mcp: 14,
-        pip: 22,
-        dip: 10,
-        thumb: { cmc: { flex: 4 }, mcp: { flex: 10 }, ip: { flex: 10 } },
-      }),
-    ),
-    bi(
-      'hand',
-      'fist',
-      'Fist',
-      handShape({
-        mcp: 88,
-        pip: 100,
-        dip: 60,
-        thumb: { cmc: { spread: -20, flex: 20 }, mcp: { flex: 35 }, ip: { flex: 80 } },
-      }),
-    ),
-    bi(
-      'hand',
-      'open',
-      'Open hand, fingers spread',
-      handShape({
-        mcp: 0,
-        pip: 0,
-        dip: 0,
-        spread: { index: 12, middle: 0, ring: 10, pinky: 20 },
-        thumb: { cmc: { spread: 45 }, mcp: { flex: 0 }, ip: { flex: 0 } },
-      }),
-    ),
-    bi(
-      'hand',
-      'knife',
-      'Knife hand',
-      handShape({
-        mcp: 0,
-        pip: 0,
-        dip: 0,
-        spread: { index: -3, ring: -3, pinky: -3 },
-        thumb: { cmc: { spread: -20 }, mcp: { flex: 20 }, ip: { flex: 10 } },
-      }),
-    ),
-  ],
-  arm: [
-    bi('arm', 'down', 'Arm down', {}),
-    bi('arm', 'guardFront', 'Front guard', {
-      shoulder: { flex: 50, abd: -8 },
-      elbow: { flex: 115 },
-    }),
-    bi('arm', 'guardRear', 'Rear guard', {
-      shoulder: { flex: 40, abd: -14 },
-      elbow: { flex: 125 },
-    }),
-    bi('arm', 'punch', 'Straight punch', {
-      shoulder: { flex: 98, abd: -4 },
-      elbow: { flex: 4, twist: -90 },
-    }),
-    bi('arm', 'side', 'Arm out to the side', { shoulder: { abd: 90 }, elbow: { twist: 90 } }),
-  ],
-  leg: [
-    bi('leg', 'straight', 'Standing straight', {}),
-    bi('leg', 'front', 'Front leg (guard)', {
-      hip: { flex: 35, abd: 8 },
-      knee: { flex: 45 },
-      ankle: { flex: -10 },
-    }),
-    bi('leg', 'rear', 'Rear leg (guard)', {
-      hip: { flex: -30, abd: 8 },
-      knee: { flex: 6 },
-      ankle: { flex: -20 },
-    }),
-    bi('leg', 'frontKick', 'Front kick', {
-      hip: { flex: 88, abd: 3 },
-      knee: { flex: 8 },
-      ankle: { flex: -25 },
-    }),
-    bi('leg', 'chamber', 'Knee raised to the side', {
-      hip: { flex: 90, abd: 55, twist: -15 },
-      knee: { flex: 138 },
-      ankle: { flex: 30 },
-    }),
-  ],
-  foot: [
-    bi('foot', 'flat', 'Flat foot', {}),
-    bi('foot', 'curled', 'Toes curled (gripping)', toesPose({ mtp: 40, pip: 50, dip: 30 })),
-    bi('foot', 'raised', 'Toes raised', toesPose({ mtp: -50, pip: 0, dip: 0 })),
-    bi(
-      'foot',
-      'spread',
-      'Toes spread',
-      toesPose({
-        mtp: -10,
-        pip: 0,
-        dip: 0,
-        spread: { bigtoe: 15, toe2: 8, toe3: 6, toe4: 10, toe5: 18 },
-      }),
-    ),
-  ],
-  torso: [
-    bi('torso', 'upright', 'Upright', {}),
-    bi('torso', 'forward', 'Leaning forward', {
-      spine: { flex: 10 },
-      chest: { flex: 12 },
-      neck: { flex: -8 },
-      head: { flex: -8 },
-    }),
-    bi('torso', 'back', 'Leaning back', {
-      spine: { flex: -8 },
-      chest: { flex: -8 },
-      neck: { flex: 8 },
-      head: { flex: 8 },
-    }),
-    bi('torso', 'twistLeft', 'Turned to the left', {
-      spine: { twist: 20 },
-      chest: { twist: 25 },
-      neck: { twist: -15 },
-      head: { twist: -15 },
-    }),
-  ],
-};
+/** An entry that ships with the app: read-only, and never written by an export. */
+export const isBuiltin = (entry: { id: string }) => entry.id.startsWith('builtin:');
 
 /* -------------------------------------------------------------------- library */
 
@@ -485,14 +306,35 @@ export function renamePosition(lib: Library, part: ListKey, id: string, name: st
   return true;
 }
 
-export const allPositions = (lib: Library, part: Part) => [
-  ...BUILTIN[part],
-  ...lib.positions[part],
-];
+export const allPositions = (lib: Library, part: Part) => [...lib.positions[part]];
 
 /* ----------------------------------------------------------- export / import */
 
-export const serialize = (lib: Library) => `${JSON.stringify(lib, null, 2)}\n`;
+export const serialize = (lib: Library) => {
+  // The entries that ship with the app are not the user's to carry around: they are seeded, the
+  // importer rejects their reserved ids, and a file holding them would fail to come back in.
+  const mine = <T extends { id: string }>(entries: T[]) => entries.filter((e) => !isBuiltin(e));
+  const theirs: Library = {
+    ...lib,
+    positions: Object.fromEntries(
+      PARTS.map((p) => [p, mine(lib.positions[p])]),
+    ) as unknown as Record<Part, StoredPosition[]>,
+    poses: mine(lib.poses),
+    moves: mine(lib.moves),
+  };
+  return `${JSON.stringify(theirs, null, 2)}\n`;
+};
+
+/**
+ * A move step out of an exported file, pointed at the row it means.
+ *
+ * Files written before the built-ins moved into the database name a pose by its bare key
+ * ("guard"); the same pose is a row called "builtin:pose:guard" now. Mapping the eight old keys
+ * keeps those files importable — there is no ambiguity, because a saved pose's id has always
+ * started with "user:".
+ */
+const poseRef = (key: string) =>
+  BUILTIN_POSE_ORDER.includes(`builtin:pose:${key}`) ? `builtin:pose:${key}` : key;
 
 export const countPositions = (lib: Library) =>
   PARTS.reduce((n, p) => n + lib.positions[p].length, 0) + lib.poses.length + lib.moves.length;
@@ -729,7 +571,14 @@ export function validateLibrary(
   if (data['moves'] !== undefined && !Array.isArray(data['moves']))
     errors.push('moves: must be a list');
   else {
-    const known = new Set([...POSE_ORDER, ...knownPoseIds, ...library.poses.map((p) => p.id)]);
+    // The poses that ship with the app are rows now, so they are in library.poses like the rest
+    // — but a file may be imported before one has loaded, and their ids are fixed, so the
+    // built-in list is still accepted outright.
+    const known = new Set([
+      ...BUILTIN_POSE_ORDER,
+      ...knownPoseIds,
+      ...library.poses.map((p) => p.id),
+    ]);
     ((data['moves'] as unknown[]) ?? []).forEach((m: unknown, i: number) => {
       const at = `moves[${i}]`;
       const problems: string[] = [];
@@ -757,9 +606,10 @@ export function validateLibrary(
             problems.push(`${sat}: must be an object like { "pose": "guard", "duration": 0.5 }`);
             return;
           }
-          if (typeof s['pose'] !== 'string' || !known.has(s['pose']))
+          const ref = typeof s['pose'] === 'string' ? poseRef(s['pose']) : null;
+          if (ref === null || !known.has(ref))
             problems.push(
-              `${sat}.pose: unknown pose ${JSON.stringify(s['pose'])} (built-in: ${POSE_ORDER.join(', ')}; or the id of a saved pose)`,
+              `${sat}.pose: unknown pose ${JSON.stringify(s['pose'])} (built-in: ${BUILTIN_POSE_ORDER.join(', ')}; or the id of a saved pose)`,
             );
           if (typeof s['duration'] !== 'number' || !Number.isFinite(s['duration']))
             problems.push(
@@ -771,7 +621,7 @@ export function validateLibrary(
               localWarnings.push(
                 `${sat}.duration: ${s['duration']} s is outside ${DURATION.min}…${DURATION.max} s, clamped to ${d} s`,
               );
-            steps.push({ pose: s['pose'] as string, duration: d });
+            if (ref !== null) steps.push({ pose: ref, duration: d });
           }
         });
       }

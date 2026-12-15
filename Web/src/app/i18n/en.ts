@@ -166,7 +166,8 @@ export const en: Dict = {
     nd_parts: 'Body parts',
     nd_constraints: 'Whole body',
     nd_nothing: 'Nothing was recognised in that description.',
-    nd_failed: 'Could not be decomposed: {error}',
+    nd_unreachable: 'The API did not answer. It may be restarting; try again in a moment.',
+    nd_failed: 'Generation failed: {error}',
     pos_description_label: 'Position description',
     pos_description_placeholder: 'e.g. every finger curled onto the palm, thumb over the others…',
     pos_description_hint:

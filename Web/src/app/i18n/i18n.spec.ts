@@ -9,7 +9,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { TestBed } from '@angular/core/testing';
 import { JOINT_DEFS, REGIONS } from '../core/joint-defs';
-import { POSES, POSE_ORDER } from '../core/poses';
+import { POSES, POSE_ORDER } from '../core/builtins.fixture';
 import { PARTS } from '../core/positions';
 import { en } from './en';
 import { fr } from './fr';

@@ -2,15 +2,16 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import assert from 'node:assert/strict';
-import { emptyWire } from '../../services/library-api.spec-data';
+import { seededWire } from '../../services/library-api.spec-data';
+import { isBuiltin } from '../../core/positions';
 import { LibraryStore } from '../../services/library-store';
 import { SkeletonStore } from '../../services/skeleton-store';
 import { PositionsPanel } from './positions-panel';
 
-/** Create the panel and answer the start-up GET the store fires, so it begins empty. */
+/** Create the panel and answer the start-up GET the store fires: the built-ins are rows now. */
 async function render() {
   const fixture = TestBed.createComponent(PositionsPanel);
-  TestBed.inject(HttpTestingController).expectOne('/api/library').flush(emptyWire());
+  TestBed.inject(HttpTestingController).expectOne('/api/library').flush(seededWire());
   await fixture.whenStable();
   return fixture;
 }
@@ -19,8 +20,7 @@ const root = (fixture: { nativeElement: HTMLElement }) => fixture.nativeElement 
 const byText = (el: HTMLElement, selector: string, text: string) =>
   [...el.querySelectorAll<HTMLElement>(selector)].find((b) => b.textContent!.trim() === text)!;
 const savedNames = (el: HTMLElement) =>
-  [...el.querySelectorAll('.pos-list')][0] &&
-  [...el.querySelectorAll<HTMLElement>('.pos-list:first-of-type .pos-name')].map((n) =>
+  [...el.querySelectorAll<HTMLElement>('.pos-list-saved .pos-name')].map((n) =>
     n.textContent!.trim(),
   );
 
@@ -76,8 +76,12 @@ describe('positions tab', () => {
     byText(el, '.btn.primary', 'Save current position (hand)').click();
     await fixture.whenStable();
 
+    // list() hands back the whole table, the entries that ship with the app included.
     assert.deepEqual(
-      library.list('hand').map((p) => p.name),
+      library
+        .list('hand')
+        .filter((p) => !isBuiltin(p))
+        .map((p) => p.name),
       ['Half curl'],
     );
     assert.deepEqual(savedNames(el), ['Half curl']);
@@ -104,11 +108,13 @@ describe('positions tab', () => {
     byText(el, '.btn.primary', 'Save current pose').click();
     await fixture.whenStable();
 
+    // The library also holds the poses that ship with the app; only the user's is new here.
+    const mine = library.poses().filter((p) => !isBuiltin(p));
     assert.deepEqual(
-      library.poses().map((p) => p.name),
+      mine.map((p) => p.name),
       ['My stance'],
     );
-    assert.equal(library.poses()[0].joints['elbow_R']['flex'], 90);
+    assert.equal(mine[0].joints['elbow_R']['flex'], 90);
     assert.ok(byText(el, '.pos-list .btn.mini', 'Show'), 'a saved pose can be shown again');
   });
 
@@ -128,7 +134,7 @@ describe('positions tab', () => {
     );
     add.click();
     await fixture.whenStable();
-    select.value = 'punch';
+    select.value = 'builtin:pose:punch';
     select.dispatchEvent(new Event('change'));
     add.click();
     await fixture.whenStable();
@@ -145,12 +151,15 @@ describe('positions tab', () => {
     await fixture.whenStable();
 
     assert.deepEqual(
-      library.moves().map((m) => m.name),
+      library
+        .moves()
+        .filter((m) => !isBuiltin(m))
+        .map((m) => m.name),
       ['Jab'],
     );
     assert.deepEqual(
-      library.moves()[0].steps.map((s) => s.pose),
-      ['guard', 'punch'],
+      library.moves().filter((m) => !isBuiltin(m))[0].steps.map((s) => s.pose),
+      ['builtin:pose:guard', 'builtin:pose:punch'],
     );
     assert.equal(el.querySelectorAll('.mv-step').length, 0, 'the draft is cleared after saving');
   });

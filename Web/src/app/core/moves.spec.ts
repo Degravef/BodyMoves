@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { Stickboy } from './stickboy';
-import { POSES, POSE_ORDER, MOVES, MOVE_ORDER } from './poses';
+import { POSES, POSE_ORDER, MOVES, MOVE_ORDER } from './builtins.fixture';
 import { fr } from '../i18n/fr';
 import { nl } from '../i18n/nl';
 

@@ -8,7 +8,9 @@ using Core.Interfaces;
 namespace Integration.Voyage;
 
 /// <summary>
-/// <c>POST https://api.voyageai.com/v1/embeddings</c>, behind <see cref="IEmbeddingClient"/>.
+/// <c>POST https://ai.mongodb.com/v1/embeddings</c>, behind <see cref="IEmbeddingClient"/> — the
+/// Atlas Embedding API, which is where Voyage's models answer since MongoDB took them over. The
+/// class keeps the name of the models it asks for, not of the host that serves them.
 ///
 /// The base address, the timeout and the <c>Authorization</c> header come from the typed client
 /// registered in <c>Api/Program.cs</c> — the key never appears in this project, the same way the
@@ -156,12 +158,17 @@ public class VoyageClient(HttpClient http, string model) : IEmbeddingClient
     };
 
     /// <summary>One sentence for the status line of the form, whatever the body held.</summary>
-    private static async Task<string> SentenceFor(HttpResponseMessage response, CancellationToken ct) =>
+    private async Task<string> SentenceFor(HttpResponseMessage response, CancellationToken ct) =>
         (int)response.StatusCode switch
         {
             UpstreamException.RateLimited => "The embedding service is busy; try again in a moment.",
             UpstreamException.Unreachable => "The embedding service took too long to answer.",
-            401 or 403 => "The embedding service refused this API's credentials.",
+            // Told apart on purpose. Both are a 401 from Voyage, but one of them is answered by
+            // configuring a key and the other by checking the one that is there — and a reader
+            // who has never set it is told to go looking for a refusal that never happened.
+            401 or 403 => http.DefaultRequestHeaders.Authorization is null
+                ? "The embedding service has no API key configured (Voyage:ApiKey)."
+                : "The embedding service refused this API's key.",
             _ => $"The embedding service failed ({(int)response.StatusCode}).{await DetailAsync(response, ct)}",
         };
 

@@ -1,0 +1,1872 @@
+{
+  "positions": [
+    {
+      "id": "builtin:hand:relaxed",
+      "part": "hand",
+      "name": "Relaxed hand",
+      "description": "The hand hangs in its resting curve: every finger is barely bent, the knuckles a little more than the tips, and the thumb lies loosely alongside the index.",
+      "joints": {
+        "index_mcp": {
+          "flex": 14,
+          "spread": 0
+        },
+        "index_pip": {
+          "flex": 22
+        },
+        "index_dip": {
+          "flex": 10
+        },
+        "middle_mcp": {
+          "flex": 14,
+          "spread": 0
+        },
+        "middle_pip": {
+          "flex": 22
+        },
+        "middle_dip": {
+          "flex": 10
+        },
+        "ring_mcp": {
+          "flex": 14,
+          "spread": 0
+        },
+        "ring_pip": {
+          "flex": 22
+        },
+        "ring_dip": {
+          "flex": 10
+        },
+        "pinky_mcp": {
+          "flex": 14,
+          "spread": 0
+        },
+        "pinky_pip": {
+          "flex": 22
+        },
+        "pinky_dip": {
+          "flex": 10
+        },
+        "thumb_cmc": {
+          "flex": 4
+        },
+        "thumb_mcp": {
+          "flex": 10
+        },
+        "thumb_ip": {
+          "flex": 10
+        }
+      }
+    },
+    {
+      "id": "builtin:hand:fist",
+      "part": "hand",
+      "name": "Fist",
+      "description": "Every finger is rolled all the way onto the palm, the middle knuckles bent hardest, and the thumb folds across the front of the fingers rather than inside them.",
+      "joints": {
+        "index_mcp": {
+          "flex": 88,
+          "spread": 0
+        },
+        "index_pip": {
+          "flex": 100
+        },
+        "index_dip": {
+          "flex": 60
+        },
+        "middle_mcp": {
+          "flex": 88,
+          "spread": 0
+        },
+        "middle_pip": {
+          "flex": 100
+        },
+        "middle_dip": {
+          "flex": 60
+        },
+        "ring_mcp": {
+          "flex": 88,
+          "spread": 0
+        },
+        "ring_pip": {
+          "flex": 100
+        },
+        "ring_dip": {
+          "flex": 60
+        },
+        "pinky_mcp": {
+          "flex": 88,
+          "spread": 0
+        },
+        "pinky_pip": {
+          "flex": 100
+        },
+        "pinky_dip": {
+          "flex": 60
+        },
+        "thumb_cmc": {
+          "spread": -20,
+          "flex": 20
+        },
+        "thumb_mcp": {
+          "flex": 35
+        },
+        "thumb_ip": {
+          "flex": 80
+        }
+      }
+    },
+    {
+      "id": "builtin:hand:open",
+      "part": "hand",
+      "name": "Open hand, fingers spread",
+      "description": "The hand is flat and wide, every finger straight and fanned apart, the thumb carried away from the palm.",
+      "joints": {
+        "index_mcp": {
+          "flex": 0,
+          "spread": 12
+        },
+        "index_pip": {
+          "flex": 0
+        },
+        "index_dip": {
+          "flex": 0
+        },
+        "middle_mcp": {
+          "flex": 0,
+          "spread": 0
+        },
+        "middle_pip": {
+          "flex": 0
+        },
+        "middle_dip": {
+          "flex": 0
+        },
+        "ring_mcp": {
+          "flex": 0,
+          "spread": 10
+        },
+        "ring_pip": {
+          "flex": 0
+        },
+        "ring_dip": {
+          "flex": 0
+        },
+        "pinky_mcp": {
+          "flex": 0,
+          "spread": 20
+        },
+        "pinky_pip": {
+          "flex": 0
+        },
+        "pinky_dip": {
+          "flex": 0
+        },
+        "thumb_cmc": {
+          "spread": 45
+        },
+        "thumb_mcp": {
+          "flex": 0
+        },
+        "thumb_ip": {
+          "flex": 0
+        }
+      }
+    },
+    {
+      "id": "builtin:hand:knife",
+      "part": "hand",
+      "name": "Knife hand",
+      "description": "The hand is flat with the fingers straight and pressed together, the thumb tucked in against the edge of the palm — the striking edge is the little-finger side.",
+      "joints": {
+        "index_mcp": {
+          "flex": 0,
+          "spread": -3
+        },
+        "index_pip": {
+          "flex": 0
+        },
+        "index_dip": {
+          "flex": 0
+        },
+        "middle_mcp": {
+          "flex": 0,
+          "spread": 0
+        },
+        "middle_pip": {
+          "flex": 0
+        },
+        "middle_dip": {
+          "flex": 0
+        },
+        "ring_mcp": {
+          "flex": 0,
+          "spread": -3
+        },
+        "ring_pip": {
+          "flex": 0
+        },
+        "ring_dip": {
+          "flex": 0
+        },
+        "pinky_mcp": {
+          "flex": 0,
+          "spread": -3
+        },
+        "pinky_pip": {
+          "flex": 0
+        },
+        "pinky_dip": {
+          "flex": 0
+        },
+        "thumb_cmc": {
+          "spread": -20
+        },
+        "thumb_mcp": {
+          "flex": 20
+        },
+        "thumb_ip": {
+          "flex": 10
+        }
+      }
+    },
+    {
+      "id": "builtin:arm:down",
+      "part": "arm",
+      "name": "Arm down",
+      "description": "The arm hangs straight down along the body, shoulder and elbow at rest.",
+      "joints": {}
+    },
+    {
+      "id": "builtin:arm:guardFront",
+      "part": "arm",
+      "name": "Front guard",
+      "description": "The lead arm is raised in front of the body, the elbow bent past a right angle and kept close in, the hand at head height.",
+      "joints": {
+        "shoulder": {
+          "flex": 50,
+          "abd": -8
+        },
+        "elbow": {
+          "flex": 115
+        }
+      }
+    },
+    {
+      "id": "builtin:arm:guardRear",
+      "part": "arm",
+      "name": "Rear guard",
+      "description": "The rear arm is held tighter and lower than the lead one, elbow folded in against the ribs to cover the body.",
+      "joints": {
+        "shoulder": {
+          "flex": 40,
+          "abd": -14
+        },
+        "elbow": {
+          "flex": 125
+        }
+      }
+    },
+    {
+      "id": "builtin:arm:punch",
+      "part": "arm",
+      "name": "Straight punch",
+      "description": "The arm is thrown straight out in front at shoulder height, the elbow all but locked and the forearm rotated palm-down.",
+      "joints": {
+        "shoulder": {
+          "flex": 98,
+          "abd": -4
+        },
+        "elbow": {
+          "flex": 4,
+          "twist": -90
+        }
+      }
+    },
+    {
+      "id": "builtin:arm:side",
+      "part": "arm",
+      "name": "Arm out to the side",
+      "description": "The arm is lifted straight out sideways to shoulder height, level with the ground, the forearm turned palm-down.",
+      "joints": {
+        "shoulder": {
+          "abd": 90
+        },
+        "elbow": {
+          "twist": 90
+        }
+      }
+    },
+    {
+      "id": "builtin:leg:straight",
+      "part": "leg",
+      "name": "Standing straight",
+      "description": "The leg is straight and bearing weight, hip, knee and ankle at rest.",
+      "joints": {}
+    },
+    {
+      "id": "builtin:leg:front",
+      "part": "leg",
+      "name": "Front leg (guard)",
+      "description": "The lead leg is advanced with the hip and knee bent, the knee taking a moderate bend and the heel pressed down — the stance leg of a guard.",
+      "joints": {
+        "hip": {
+          "flex": 35,
+          "abd": 8
+        },
+        "knee": {
+          "flex": 45
+        },
+        "ankle": {
+          "flex": -10
+        }
+      }
+    },
+    {
+      "id": "builtin:leg:rear",
+      "part": "leg",
+      "name": "Rear leg (guard)",
+      "description": "The rear leg is set back with the hip extended behind the body and the knee nearly straight, the ankle driving into the floor.",
+      "joints": {
+        "hip": {
+          "flex": -30,
+          "abd": 8
+        },
+        "knee": {
+          "flex": 6
+        },
+        "ankle": {
+          "flex": -20
+        }
+      }
+    },
+    {
+      "id": "builtin:leg:frontKick",
+      "part": "leg",
+      "name": "Front kick",
+      "description": "The leg is thrown straight forward to hip height, the knee almost locked and the toes pulled back.",
+      "joints": {
+        "hip": {
+          "flex": 88,
+          "abd": 3
+        },
+        "knee": {
+          "flex": 8
+        },
+        "ankle": {
+          "flex": -25
+        }
+      }
+    },
+    {
+      "id": "builtin:leg:chamber",
+      "part": "leg",
+      "name": "Knee raised to the side",
+      "description": "The knee is pulled up high and out to the side, hip folded and turned in, the lower leg tucked back under the thigh — the loaded position of a roundhouse.",
+      "joints": {
+        "hip": {
+          "flex": 90,
+          "abd": 55,
+          "twist": -15
+        },
+        "knee": {
+          "flex": 138
+        },
+        "ankle": {
+          "flex": 30
+        }
+      }
+    },
+    {
+      "id": "builtin:foot:flat",
+      "part": "foot",
+      "name": "Flat foot",
+      "description": "The foot is flat on the ground, toes at rest.",
+      "joints": {}
+    },
+    {
+      "id": "builtin:foot:curled",
+      "part": "foot",
+      "name": "Toes curled (gripping)",
+      "description": "Every toe is curled down and under, gripping the floor.",
+      "joints": {
+        "bigtoe_mtp": {
+          "flex": 40,
+          "spread": 0
+        },
+        "bigtoe_ip": {
+          "flex": 50
+        },
+        "toe2_mtp": {
+          "flex": 40,
+          "spread": 0
+        },
+        "toe2_pip": {
+          "flex": 50
+        },
+        "toe2_dip": {
+          "flex": 30
+        },
+        "toe3_mtp": {
+          "flex": 40,
+          "spread": 0
+        },
+        "toe3_pip": {
+          "flex": 50
+        },
+        "toe3_dip": {
+          "flex": 30
+        },
+        "toe4_mtp": {
+          "flex": 40,
+          "spread": 0
+        },
+        "toe4_pip": {
+          "flex": 50
+        },
+        "toe4_dip": {
+          "flex": 30
+        },
+        "toe5_mtp": {
+          "flex": 40,
+          "spread": 0
+        },
+        "toe5_pip": {
+          "flex": 50
+        },
+        "toe5_dip": {
+          "flex": 30
+        }
+      }
+    },
+    {
+      "id": "builtin:foot:raised",
+      "part": "foot",
+      "name": "Toes raised",
+      "description": "Every toe is pulled up off the ground, the foot cocked back.",
+      "joints": {
+        "bigtoe_mtp": {
+          "flex": -50,
+          "spread": 0
+        },
+        "bigtoe_ip": {
+          "flex": 0
+        },
+        "toe2_mtp": {
+          "flex": -50,
+          "spread": 0
+        },
+        "toe2_pip": {
+          "flex": 0
+        },
+        "toe2_dip": {
+          "flex": 0
+        },
+        "toe3_mtp": {
+          "flex": -50,
+          "spread": 0
+        },
+        "toe3_pip": {
+          "flex": 0
+        },
+        "toe3_dip": {
+          "flex": 0
+        },
+        "toe4_mtp": {
+          "flex": -50,
+          "spread": 0
+        },
+        "toe4_pip": {
+          "flex": 0
+        },
+        "toe4_dip": {
+          "flex": 0
+        },
+        "toe5_mtp": {
+          "flex": -50,
+          "spread": 0
+        },
+        "toe5_pip": {
+          "flex": 0
+        },
+        "toe5_dip": {
+          "flex": 0
+        }
+      }
+    },
+    {
+      "id": "builtin:foot:spread",
+      "part": "foot",
+      "name": "Toes spread",
+      "description": "The toes are fanned apart and lifted slightly, spread wide across the floor.",
+      "joints": {
+        "bigtoe_mtp": {
+          "flex": -10,
+          "spread": 15
+        },
+        "bigtoe_ip": {
+          "flex": 0
+        },
+        "toe2_mtp": {
+          "flex": -10,
+          "spread": 8
+        },
+        "toe2_pip": {
+          "flex": 0
+        },
+        "toe2_dip": {
+          "flex": 0
+        },
+        "toe3_mtp": {
+          "flex": -10,
+          "spread": 6
+        },
+        "toe3_pip": {
+          "flex": 0
+        },
+        "toe3_dip": {
+          "flex": 0
+        },
+        "toe4_mtp": {
+          "flex": -10,
+          "spread": 10
+        },
+        "toe4_pip": {
+          "flex": 0
+        },
+        "toe4_dip": {
+          "flex": 0
+        },
+        "toe5_mtp": {
+          "flex": -10,
+          "spread": 18
+        },
+        "toe5_pip": {
+          "flex": 0
+        },
+        "toe5_dip": {
+          "flex": 0
+        }
+      }
+    },
+    {
+      "id": "builtin:torso:upright",
+      "part": "torso",
+      "name": "Upright",
+      "description": "The trunk is upright and square, spine, chest, neck and head at rest.",
+      "joints": {}
+    },
+    {
+      "id": "builtin:torso:forward",
+      "part": "torso",
+      "name": "Leaning forward",
+      "description": "The trunk leans forward from the waist, the chest folding over a little more than the spine, while the head stays up and level.",
+      "joints": {
+        "spine": {
+          "flex": 10
+        },
+        "chest": {
+          "flex": 12
+        },
+        "neck": {
+          "flex": -8
+        },
+        "head": {
+          "flex": -8
+        }
+      }
+    },
+    {
+      "id": "builtin:torso:back",
+      "part": "torso",
+      "name": "Leaning back",
+      "description": "The trunk leans back, spine and chest extending, the head tipping forward to keep the eyes level.",
+      "joints": {
+        "spine": {
+          "flex": -8
+        },
+        "chest": {
+          "flex": -8
+        },
+        "neck": {
+          "flex": 8
+        },
+        "head": {
+          "flex": 8
+        }
+      }
+    },
+    {
+      "id": "builtin:torso:twistLeft",
+      "part": "torso",
+      "name": "Turned to the left",
+      "description": "The trunk is turned to the left, the chest rotating further than the waist, while the head counter-turns to keep facing front.",
+      "joints": {
+        "spine": {
+          "twist": 20
+        },
+        "chest": {
+          "twist": 25
+        },
+        "neck": {
+          "twist": -15
+        },
+        "head": {
+          "twist": -15
+        }
+      }
+    }
+  ],
+  "poses": [
+    {
+      "id": "builtin:pose:attention",
+      "name": "Attention",
+      "joints": {
+        "shoulder_L": {
+          "abd": 4
+        },
+        "shoulder_R": {
+          "abd": 4
+        },
+        "index_mcp_L": {
+          "flex": 14,
+          "spread": 0
+        },
+        "index_pip_L": {
+          "flex": 22
+        },
+        "index_dip_L": {
+          "flex": 10
+        },
+        "middle_mcp_L": {
+          "flex": 14,
+          "spread": 0
+        },
+        "middle_pip_L": {
+          "flex": 22
+        },
+        "middle_dip_L": {
+          "flex": 10
+        },
+        "ring_mcp_L": {
+          "flex": 14,
+          "spread": 0
+        },
+        "ring_pip_L": {
+          "flex": 22
+        },
+        "ring_dip_L": {
+          "flex": 10
+        },
+        "pinky_mcp_L": {
+          "flex": 14,
+          "spread": 0
+        },
+        "pinky_pip_L": {
+          "flex": 22
+        },
+        "pinky_dip_L": {
+          "flex": 10
+        },
+        "thumb_cmc_L": {
+          "flex": 4
+        },
+        "thumb_mcp_L": {
+          "flex": 10
+        },
+        "thumb_ip_L": {
+          "flex": 10
+        },
+        "index_mcp_R": {
+          "flex": 14,
+          "spread": 0
+        },
+        "index_pip_R": {
+          "flex": 22
+        },
+        "index_dip_R": {
+          "flex": 10
+        },
+        "middle_mcp_R": {
+          "flex": 14,
+          "spread": 0
+        },
+        "middle_pip_R": {
+          "flex": 22
+        },
+        "middle_dip_R": {
+          "flex": 10
+        },
+        "ring_mcp_R": {
+          "flex": 14,
+          "spread": 0
+        },
+        "ring_pip_R": {
+          "flex": 22
+        },
+        "ring_dip_R": {
+          "flex": 10
+        },
+        "pinky_mcp_R": {
+          "flex": 14,
+          "spread": 0
+        },
+        "pinky_pip_R": {
+          "flex": 22
+        },
+        "pinky_dip_R": {
+          "flex": 10
+        },
+        "thumb_cmc_R": {
+          "flex": 4
+        },
+        "thumb_mcp_R": {
+          "flex": 10
+        },
+        "thumb_ip_R": {
+          "flex": 10
+        }
+      },
+      "root": {
+        "x": 0,
+        "z": 0,
+        "lift": 0
+      }
+    },
+    {
+      "id": "builtin:pose:guard",
+      "name": "Ready stance",
+      "joints": {
+        "spine": {
+          "flex": 5,
+          "twist": -8
+        },
+        "chest": {
+          "flex": 6,
+          "twist": -10
+        },
+        "neck": {
+          "flex": -6,
+          "twist": 9
+        },
+        "head": {
+          "flex": -6,
+          "twist": 9
+        },
+        "hip_L": {
+          "flex": 35,
+          "abd": 8
+        },
+        "knee_L": {
+          "flex": 45
+        },
+        "ankle_L": {
+          "flex": -10
+        },
+        "hip_R": {
+          "flex": -30,
+          "abd": 8
+        },
+        "knee_R": {
+          "flex": 6
+        },
+        "ankle_R": {
+          "flex": -20
+        },
+        "shoulder_L": {
+          "flex": 50,
+          "abd": -8
+        },
+        "elbow_L": {
+          "flex": 115
+        },
+        "shoulder_R": {
+          "flex": 40,
+          "abd": -14
+        },
+        "elbow_R": {
+          "flex": 125
+        },
+        "index_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "index_pip_L": {
+          "flex": 100
+        },
+        "index_dip_L": {
+          "flex": 60
+        },
+        "middle_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "middle_pip_L": {
+          "flex": 100
+        },
+        "middle_dip_L": {
+          "flex": 60
+        },
+        "ring_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "ring_pip_L": {
+          "flex": 100
+        },
+        "ring_dip_L": {
+          "flex": 60
+        },
+        "pinky_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "pinky_pip_L": {
+          "flex": 100
+        },
+        "pinky_dip_L": {
+          "flex": 60
+        },
+        "thumb_cmc_L": {
+          "spread": -20,
+          "flex": 20
+        },
+        "thumb_mcp_L": {
+          "flex": 35
+        },
+        "thumb_ip_L": {
+          "flex": 80
+        },
+        "index_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "index_pip_R": {
+          "flex": 100
+        },
+        "index_dip_R": {
+          "flex": 60
+        },
+        "middle_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "middle_pip_R": {
+          "flex": 100
+        },
+        "middle_dip_R": {
+          "flex": 60
+        },
+        "ring_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "ring_pip_R": {
+          "flex": 100
+        },
+        "ring_dip_R": {
+          "flex": 60
+        },
+        "pinky_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "pinky_pip_R": {
+          "flex": 100
+        },
+        "pinky_dip_R": {
+          "flex": 60
+        },
+        "thumb_cmc_R": {
+          "spread": -20,
+          "flex": 20
+        },
+        "thumb_mcp_R": {
+          "flex": 35
+        },
+        "thumb_ip_R": {
+          "flex": 80
+        }
+      },
+      "root": {
+        "x": 0,
+        "z": 0,
+        "lift": 0
+      }
+    },
+    {
+      "id": "builtin:pose:punch",
+      "name": "Straight punch",
+      "joints": {
+        "spine": {
+          "flex": 5,
+          "twist": 8
+        },
+        "chest": {
+          "flex": 6,
+          "twist": 10
+        },
+        "neck": {
+          "flex": -6,
+          "twist": -9
+        },
+        "head": {
+          "flex": -6,
+          "twist": -9
+        },
+        "hip_L": {
+          "flex": 35,
+          "abd": 8
+        },
+        "knee_L": {
+          "flex": 45
+        },
+        "ankle_L": {
+          "flex": -10
+        },
+        "hip_R": {
+          "flex": -30,
+          "abd": 8
+        },
+        "knee_R": {
+          "flex": 6
+        },
+        "ankle_R": {
+          "flex": -20
+        },
+        "shoulder_R": {
+          "flex": 98,
+          "abd": -4
+        },
+        "elbow_R": {
+          "flex": 4,
+          "twist": -90
+        },
+        "shoulder_L": {
+          "flex": 50,
+          "abd": -8,
+          "twist": -30
+        },
+        "elbow_L": {
+          "flex": 125
+        },
+        "index_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "index_pip_L": {
+          "flex": 100
+        },
+        "index_dip_L": {
+          "flex": 60
+        },
+        "middle_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "middle_pip_L": {
+          "flex": 100
+        },
+        "middle_dip_L": {
+          "flex": 60
+        },
+        "ring_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "ring_pip_L": {
+          "flex": 100
+        },
+        "ring_dip_L": {
+          "flex": 60
+        },
+        "pinky_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "pinky_pip_L": {
+          "flex": 100
+        },
+        "pinky_dip_L": {
+          "flex": 60
+        },
+        "thumb_cmc_L": {
+          "spread": -20,
+          "flex": 20
+        },
+        "thumb_mcp_L": {
+          "flex": 35
+        },
+        "thumb_ip_L": {
+          "flex": 80
+        },
+        "index_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "index_pip_R": {
+          "flex": 100
+        },
+        "index_dip_R": {
+          "flex": 60
+        },
+        "middle_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "middle_pip_R": {
+          "flex": 100
+        },
+        "middle_dip_R": {
+          "flex": 60
+        },
+        "ring_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "ring_pip_R": {
+          "flex": 100
+        },
+        "ring_dip_R": {
+          "flex": 60
+        },
+        "pinky_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "pinky_pip_R": {
+          "flex": 100
+        },
+        "pinky_dip_R": {
+          "flex": 60
+        },
+        "thumb_cmc_R": {
+          "spread": -20,
+          "flex": 20
+        },
+        "thumb_mcp_R": {
+          "flex": 35
+        },
+        "thumb_ip_R": {
+          "flex": 80
+        }
+      },
+      "root": {
+        "x": 0,
+        "z": 0,
+        "lift": 0
+      }
+    },
+    {
+      "id": "builtin:pose:kick",
+      "name": "Front kick",
+      "joints": {
+        "spine": {
+          "flex": -10
+        },
+        "chest": {
+          "flex": -6
+        },
+        "neck": {
+          "flex": 8
+        },
+        "head": {
+          "flex": 8
+        },
+        "hip_R": {
+          "flex": 88,
+          "abd": 3
+        },
+        "knee_R": {
+          "flex": 8
+        },
+        "ankle_R": {
+          "flex": -25
+        },
+        "hip_L": {
+          "flex": 0,
+          "abd": -6
+        },
+        "knee_L": {
+          "flex": 12
+        },
+        "ankle_L": {
+          "flex": -12
+        },
+        "shoulder_L": {
+          "flex": 50,
+          "abd": -8
+        },
+        "elbow_L": {
+          "flex": 115
+        },
+        "shoulder_R": {
+          "flex": 55,
+          "abd": -10
+        },
+        "elbow_R": {
+          "flex": 110
+        },
+        "index_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "index_pip_L": {
+          "flex": 100
+        },
+        "index_dip_L": {
+          "flex": 60
+        },
+        "middle_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "middle_pip_L": {
+          "flex": 100
+        },
+        "middle_dip_L": {
+          "flex": 60
+        },
+        "ring_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "ring_pip_L": {
+          "flex": 100
+        },
+        "ring_dip_L": {
+          "flex": 60
+        },
+        "pinky_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "pinky_pip_L": {
+          "flex": 100
+        },
+        "pinky_dip_L": {
+          "flex": 60
+        },
+        "thumb_cmc_L": {
+          "spread": -20,
+          "flex": 20
+        },
+        "thumb_mcp_L": {
+          "flex": 35
+        },
+        "thumb_ip_L": {
+          "flex": 80
+        },
+        "index_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "index_pip_R": {
+          "flex": 100
+        },
+        "index_dip_R": {
+          "flex": 60
+        },
+        "middle_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "middle_pip_R": {
+          "flex": 100
+        },
+        "middle_dip_R": {
+          "flex": 60
+        },
+        "ring_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "ring_pip_R": {
+          "flex": 100
+        },
+        "ring_dip_R": {
+          "flex": 60
+        },
+        "pinky_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "pinky_pip_R": {
+          "flex": 100
+        },
+        "pinky_dip_R": {
+          "flex": 60
+        },
+        "thumb_cmc_R": {
+          "spread": -20,
+          "flex": 20
+        },
+        "thumb_mcp_R": {
+          "flex": 35
+        },
+        "thumb_ip_R": {
+          "flex": 80
+        }
+      },
+      "root": {
+        "x": 0,
+        "z": 0,
+        "lift": 0
+      }
+    },
+    {
+      "id": "builtin:pose:knife",
+      "name": "Knife-hand block",
+      "joints": {
+        "spine": {
+          "flex": 4,
+          "twist": -10
+        },
+        "chest": {
+          "flex": 4,
+          "twist": -12
+        },
+        "neck": {
+          "flex": -4,
+          "twist": 11
+        },
+        "head": {
+          "flex": -4,
+          "twist": 11
+        },
+        "hip_L": {
+          "flex": 35,
+          "abd": 8
+        },
+        "knee_L": {
+          "flex": 45
+        },
+        "ankle_L": {
+          "flex": -10
+        },
+        "hip_R": {
+          "flex": -30,
+          "abd": 8
+        },
+        "knee_R": {
+          "flex": 6
+        },
+        "ankle_R": {
+          "flex": -20
+        },
+        "shoulder_L": {
+          "flex": 62,
+          "abd": 22
+        },
+        "elbow_L": {
+          "flex": 95,
+          "twist": -35
+        },
+        "wrist_L": {
+          "dev": 10
+        },
+        "shoulder_R": {
+          "flex": 30,
+          "abd": -22
+        },
+        "elbow_R": {
+          "flex": 105,
+          "twist": -70
+        },
+        "index_mcp_L": {
+          "flex": 0,
+          "spread": -3
+        },
+        "index_pip_L": {
+          "flex": 0
+        },
+        "index_dip_L": {
+          "flex": 0
+        },
+        "middle_mcp_L": {
+          "flex": 0,
+          "spread": 0
+        },
+        "middle_pip_L": {
+          "flex": 0
+        },
+        "middle_dip_L": {
+          "flex": 0
+        },
+        "ring_mcp_L": {
+          "flex": 0,
+          "spread": -3
+        },
+        "ring_pip_L": {
+          "flex": 0
+        },
+        "ring_dip_L": {
+          "flex": 0
+        },
+        "pinky_mcp_L": {
+          "flex": 0,
+          "spread": -3
+        },
+        "pinky_pip_L": {
+          "flex": 0
+        },
+        "pinky_dip_L": {
+          "flex": 0
+        },
+        "thumb_cmc_L": {
+          "spread": -20,
+          "flex": 0
+        },
+        "thumb_mcp_L": {
+          "flex": 20
+        },
+        "thumb_ip_L": {
+          "flex": 10
+        },
+        "index_mcp_R": {
+          "flex": 0,
+          "spread": -3
+        },
+        "index_pip_R": {
+          "flex": 0
+        },
+        "index_dip_R": {
+          "flex": 0
+        },
+        "middle_mcp_R": {
+          "flex": 0,
+          "spread": 0
+        },
+        "middle_pip_R": {
+          "flex": 0
+        },
+        "middle_dip_R": {
+          "flex": 0
+        },
+        "ring_mcp_R": {
+          "flex": 0,
+          "spread": -3
+        },
+        "ring_pip_R": {
+          "flex": 0
+        },
+        "ring_dip_R": {
+          "flex": 0
+        },
+        "pinky_mcp_R": {
+          "flex": 0,
+          "spread": -3
+        },
+        "pinky_pip_R": {
+          "flex": 0
+        },
+        "pinky_dip_R": {
+          "flex": 0
+        },
+        "thumb_cmc_R": {
+          "spread": -20,
+          "flex": 0
+        },
+        "thumb_mcp_R": {
+          "flex": 20
+        },
+        "thumb_ip_R": {
+          "flex": 10
+        }
+      },
+      "root": {
+        "x": 0,
+        "z": 0,
+        "lift": 0
+      }
+    },
+    {
+      "id": "builtin:pose:open",
+      "name": "Open hands (T-pose)",
+      "joints": {
+        "shoulder_L": {
+          "abd": 90
+        },
+        "shoulder_R": {
+          "abd": 90
+        },
+        "elbow_L": {
+          "twist": 90
+        },
+        "elbow_R": {
+          "twist": 90
+        },
+        "index_mcp_L": {
+          "flex": 0,
+          "spread": 12
+        },
+        "index_pip_L": {
+          "flex": 0
+        },
+        "index_dip_L": {
+          "flex": 0
+        },
+        "middle_mcp_L": {
+          "flex": 0,
+          "spread": 0
+        },
+        "middle_pip_L": {
+          "flex": 0
+        },
+        "middle_dip_L": {
+          "flex": 0
+        },
+        "ring_mcp_L": {
+          "flex": 0,
+          "spread": 10
+        },
+        "ring_pip_L": {
+          "flex": 0
+        },
+        "ring_dip_L": {
+          "flex": 0
+        },
+        "pinky_mcp_L": {
+          "flex": 0,
+          "spread": 20
+        },
+        "pinky_pip_L": {
+          "flex": 0
+        },
+        "pinky_dip_L": {
+          "flex": 0
+        },
+        "thumb_cmc_L": {
+          "spread": 45
+        },
+        "thumb_mcp_L": {
+          "flex": 0
+        },
+        "thumb_ip_L": {
+          "flex": 0
+        },
+        "index_mcp_R": {
+          "flex": 0,
+          "spread": 12
+        },
+        "index_pip_R": {
+          "flex": 0
+        },
+        "index_dip_R": {
+          "flex": 0
+        },
+        "middle_mcp_R": {
+          "flex": 0,
+          "spread": 0
+        },
+        "middle_pip_R": {
+          "flex": 0
+        },
+        "middle_dip_R": {
+          "flex": 0
+        },
+        "ring_mcp_R": {
+          "flex": 0,
+          "spread": 10
+        },
+        "ring_pip_R": {
+          "flex": 0
+        },
+        "ring_dip_R": {
+          "flex": 0
+        },
+        "pinky_mcp_R": {
+          "flex": 0,
+          "spread": 20
+        },
+        "pinky_pip_R": {
+          "flex": 0
+        },
+        "pinky_dip_R": {
+          "flex": 0
+        },
+        "thumb_cmc_R": {
+          "spread": 45
+        },
+        "thumb_mcp_R": {
+          "flex": 0
+        },
+        "thumb_ip_R": {
+          "flex": 0
+        }
+      },
+      "root": {
+        "x": 0,
+        "z": 0,
+        "lift": 0
+      }
+    },
+    {
+      "id": "builtin:pose:chamber",
+      "name": "Roundhouse chamber",
+      "joints": {
+        "pelvis": {
+          "twist": 15
+        },
+        "spine": {
+          "flex": -4,
+          "bend": 6,
+          "twist": -8
+        },
+        "chest": {
+          "flex": -4,
+          "bend": 8,
+          "twist": -6
+        },
+        "neck": {
+          "twist": -4
+        },
+        "head": {
+          "twist": -4
+        },
+        "hip_L": {
+          "flex": 35,
+          "abd": 8
+        },
+        "knee_L": {
+          "flex": 45
+        },
+        "ankle_L": {
+          "flex": -10
+        },
+        "shoulder_L": {
+          "flex": 50,
+          "abd": -8
+        },
+        "elbow_L": {
+          "flex": 115
+        },
+        "shoulder_R": {
+          "flex": 30,
+          "abd": -12
+        },
+        "elbow_R": {
+          "flex": 120
+        },
+        "hip_R": {
+          "flex": 90,
+          "abd": 55,
+          "twist": -15
+        },
+        "knee_R": {
+          "flex": 138
+        },
+        "ankle_R": {
+          "flex": 30
+        },
+        "index_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "index_pip_L": {
+          "flex": 100
+        },
+        "index_dip_L": {
+          "flex": 60
+        },
+        "middle_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "middle_pip_L": {
+          "flex": 100
+        },
+        "middle_dip_L": {
+          "flex": 60
+        },
+        "ring_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "ring_pip_L": {
+          "flex": 100
+        },
+        "ring_dip_L": {
+          "flex": 60
+        },
+        "pinky_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "pinky_pip_L": {
+          "flex": 100
+        },
+        "pinky_dip_L": {
+          "flex": 60
+        },
+        "thumb_cmc_L": {
+          "spread": -20,
+          "flex": 20
+        },
+        "thumb_mcp_L": {
+          "flex": 35
+        },
+        "thumb_ip_L": {
+          "flex": 80
+        },
+        "index_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "index_pip_R": {
+          "flex": 100
+        },
+        "index_dip_R": {
+          "flex": 60
+        },
+        "middle_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "middle_pip_R": {
+          "flex": 100
+        },
+        "middle_dip_R": {
+          "flex": 60
+        },
+        "ring_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "ring_pip_R": {
+          "flex": 100
+        },
+        "ring_dip_R": {
+          "flex": 60
+        },
+        "pinky_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "pinky_pip_R": {
+          "flex": 100
+        },
+        "pinky_dip_R": {
+          "flex": 60
+        },
+        "thumb_cmc_R": {
+          "spread": -20,
+          "flex": 20
+        },
+        "thumb_mcp_R": {
+          "flex": 35
+        },
+        "thumb_ip_R": {
+          "flex": 80
+        }
+      },
+      "root": {
+        "x": -0.039,
+        "z": 0.055,
+        "lift": 0
+      }
+    },
+    {
+      "id": "builtin:pose:roundhouse",
+      "name": "Roundhouse kick",
+      "joints": {
+        "pelvis": {
+          "twist": 40
+        },
+        "spine": {
+          "flex": -8,
+          "bend": 16,
+          "twist": -10
+        },
+        "chest": {
+          "flex": -8,
+          "bend": 18,
+          "twist": -10
+        },
+        "neck": {
+          "twist": -10
+        },
+        "head": {
+          "twist": -10
+        },
+        "hip_L": {
+          "flex": 35,
+          "abd": 8
+        },
+        "knee_L": {
+          "flex": 45
+        },
+        "ankle_L": {
+          "flex": -10
+        },
+        "shoulder_L": {
+          "flex": 50,
+          "abd": -8
+        },
+        "elbow_L": {
+          "flex": 115
+        },
+        "shoulder_R": {
+          "flex": 20,
+          "abd": 30
+        },
+        "elbow_R": {
+          "flex": 90
+        },
+        "hip_R": {
+          "flex": 100,
+          "abd": 25,
+          "twist": -35
+        },
+        "knee_R": {
+          "flex": 8
+        },
+        "ankle_R": {
+          "flex": 35
+        },
+        "index_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "index_pip_L": {
+          "flex": 100
+        },
+        "index_dip_L": {
+          "flex": 60
+        },
+        "middle_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "middle_pip_L": {
+          "flex": 100
+        },
+        "middle_dip_L": {
+          "flex": 60
+        },
+        "ring_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "ring_pip_L": {
+          "flex": 100
+        },
+        "ring_dip_L": {
+          "flex": 60
+        },
+        "pinky_mcp_L": {
+          "flex": 88,
+          "spread": 0
+        },
+        "pinky_pip_L": {
+          "flex": 100
+        },
+        "pinky_dip_L": {
+          "flex": 60
+        },
+        "thumb_cmc_L": {
+          "spread": -20,
+          "flex": 20
+        },
+        "thumb_mcp_L": {
+          "flex": 35
+        },
+        "thumb_ip_L": {
+          "flex": 80
+        },
+        "index_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "index_pip_R": {
+          "flex": 100
+        },
+        "index_dip_R": {
+          "flex": 60
+        },
+        "middle_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "middle_pip_R": {
+          "flex": 100
+        },
+        "middle_dip_R": {
+          "flex": 60
+        },
+        "ring_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "ring_pip_R": {
+          "flex": 100
+        },
+        "ring_dip_R": {
+          "flex": 60
+        },
+        "pinky_mcp_R": {
+          "flex": 88,
+          "spread": 0
+        },
+        "pinky_pip_R": {
+          "flex": 100
+        },
+        "pinky_dip_R": {
+          "flex": 60
+        },
+        "thumb_cmc_R": {
+          "spread": -20,
+          "flex": 20
+        },
+        "thumb_mcp_R": {
+          "flex": 35
+        },
+        "thumb_ip_R": {
+          "flex": 80
+        }
+      },
+      "root": {
+        "x": -0.068,
+        "z": 0.162,
+        "lift": 0
+      }
+    }
+  ],
+  "poseOrder": [
+    "builtin:pose:attention",
+    "builtin:pose:guard",
+    "builtin:pose:punch",
+    "builtin:pose:kick",
+    "builtin:pose:knife",
+    "builtin:pose:open",
+    "builtin:pose:chamber",
+    "builtin:pose:roundhouse"
+  ],
+  "moves": [
+    {
+      "id": "builtin:move:roundhouse",
+      "name": "Roundhouse kick",
+      "steps": [
+        {
+          "pose": "builtin:pose:guard",
+          "duration": 0.45
+        },
+        {
+          "pose": "builtin:pose:chamber",
+          "duration": 0.45
+        },
+        {
+          "pose": "builtin:pose:roundhouse",
+          "duration": 0.22
+        },
+        {
+          "pose": "builtin:pose:chamber",
+          "duration": 0.3
+        },
+        {
+          "pose": "builtin:pose:guard",
+          "duration": 0.45
+        }
+      ]
+    }
+  ]
+}

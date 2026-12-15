@@ -162,7 +162,8 @@ export const fr: Dict = {
     nd_parts: 'Parties du corps',
     nd_constraints: 'Corps entier',
     nd_nothing: 'Rien n’a été reconnu dans cette description.',
-    nd_failed: 'Impossible de découper la description : {error}',
+    nd_unreachable: 'L’API n’a pas répondu. Elle redémarre peut-être ; réessaie dans un instant.',
+    nd_failed: 'La génération a échoué : {error}',
     pos_description_label: 'Description de la position',
     pos_description_placeholder:
       'ex. tous les doigts enroulés jusque sur la paume, le pouce par-dessus…',

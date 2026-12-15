@@ -1,5 +1,5 @@
 import { Service, inject, signal } from '@angular/core';
-import { MOVES, MoveStep, POSES, easeInOut, lerpPose } from '../core/poses';
+import { MoveStep, easeInOut, lerpPose } from '../core/poses';
 import { DensePose, Pose } from '../core/stickboy';
 import { I18n } from '../i18n/i18n';
 import { LibraryStore } from './library-store';
@@ -37,10 +37,15 @@ export class Playback {
   private anim: Blend | null = null;
   private queue: MoveStep[] = [];
   /** Last pose reached; null once the user edits the figure by hand. */
-  private currentPoseKey: string | null = 'attention';
+  private currentPoseKey: string | null = 'builtin:pose:attention';
 
+  /**
+   * Every pose is a row, the ones that ship with the app included — so there is one place to look
+   * and a built-in key is just an id. Undefined when the library has not loaded yet, or when a
+   * move names a pose that was deleted.
+   */
   private resolvePose(key: string): Pose | undefined {
-    return POSES[key] ?? this.lib.poses().find((p) => p.id === key);
+    return this.lib.poses().find((p) => p.id === key);
   }
 
   /** Show a pose at once, without a blend (the figure's starting state). */
@@ -65,26 +70,18 @@ export class Playback {
   }
 
   /**
-   * Play a move. A built-in move settles into its starting pose (unless already there), then runs its steps.
-   * A saved move is just its ordered steps. Steps whose pose no longer exists (deleted) are skipped.
+   * Play a move: its ordered steps, skipping any whose pose no longer exists.
+   *
+   * A built-in move used to settle into a starting pose first, and only when the figure was not
+   * already there. The `moves` table has no column for that, so the seed folded it in as the
+   * move's first step — it now runs every time, which costs half a second and nothing else.
    */
   playMove(key: string) {
-    const builtin = MOVES[key];
-    const saved = builtin ? null : this.lib.moves().find((m) => m.id === key);
-    if (!builtin && !saved) return;
-    const steps = builtin
-      ? [
-          ...(this.currentPoseKey === builtin.from ? [] : [{ pose: builtin.from, duration: 0.5 }]),
-          ...builtin.steps,
-        ]
-      : saved!.steps;
-    if (!this.runSteps(steps)) return;
+    const move = this.lib.moves().find((m) => m.id === key);
+    if (!move || !this.runSteps(move.steps)) return;
     this.activeMove.set(key);
     this.fullscreenMove.set({
-      label: () =>
-        builtin
-          ? this.i18n.moveLabel(key, builtin.label)
-          : (this.lib.moves().find((m) => m.id === key)?.name ?? ''),
+      label: () => this.i18n.moveLabel(move.id, move.name),
       play: () => this.playMove(key),
     });
   }

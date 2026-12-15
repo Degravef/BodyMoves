@@ -26,7 +26,7 @@ The two rules that keep this true in practice are fluent EF mapping (see `data-a
 | `Dtos/` | the wire shapes, plus `LibraryDto` (the three lists under one envelope), the decomposition ones (`DecomposeDescriptionDto`, `DecompositionDto`, `PartDescriptionDto`) and the matching ones (`PositionMatchDto`, `PartMatchesDto`, `MatchedDecompositionDto`) |
 | `Interfaces/` | one repository and one service contract per entity, plus `ILibraryService`, `IDecomposeService`, `IPositionMatchService`, `IEmbeddingBackfillService` (implemented in `Bll`) and `IDecomposeClient`, `IEmbeddingClient` (implemented in `Integration`) |
 | `Options/` | `MatchingOptions` — the similarity threshold and how many neighbours a part comes back with. A plain record, bound from configuration in `Api/Program.cs` and handed down: no tier below `Api` reads settings, because reading them needs a package |
-| `Exceptions/` | `NotFoundException`, `ConflictException` — turned into 404 / 409 by `Api` — and `UpstreamException`, which carries the status a failing outside service should be reported as |
+| `Exceptions/` | `NotFoundException`, `ConflictException` — turned into 404 / 409 by `Api` — `ReadOnlyEntryException` (403, a `builtin:` entry) and `UpstreamException`, which carries the status a failing outside service should be reported as |
 
 The two decomposition interfaces are the pattern worth copying: a service contract for the tier
 above and a client contract for the tier beside, both declared here, so `Bll` can call an outside
@@ -56,5 +56,10 @@ string. `System.Text.Json` ships in the BCL, so neither breaks the no-packages r
 only place that converts between the two.
 
 Entry ids are the ones the SPA generates (`user:…`). They are the primary keys, so re-importing an
-exported file updates the same rows instead of duplicating them; `builtin:` ids are reserved for the
-app's read-only entries and are rejected.
+exported file updates the same rows instead of duplicating them.
+
+`builtin:` ids are the entries that ship with the app. They used to live in the SPA's own source
+and never reach the database; since the `SeedBuiltins` migration they are rows like any other,
+which is what lets the matching step search them — a table compiled into the SPA could never be.
+The prefix is still reserved: the validators reject it on anything coming in, so a user entry can
+never wear one, and `Bll/Builtins.cs` is where the one write they accept is decided.

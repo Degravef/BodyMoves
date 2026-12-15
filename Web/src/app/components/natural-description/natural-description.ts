@@ -5,7 +5,13 @@ import { I18n } from '../../i18n/i18n';
 import { LibraryStore } from '../../services/library-store';
 import { Decomposition, PartDescription, PoseApi } from '../../services/pose-api';
 
-/** Outcome of the last submit, shown in the status line. */
+/**
+ * Outcome of the last submit, shown in the status line.
+ *
+ * The route behind it does three things — split the description, look each part up in the saved
+ * library, assemble what it found — so a failure says the whole thing failed rather than naming
+ * the first step. Which one actually broke is in the sentence the API sends back.
+ */
 interface Status {
   text: string;
   failed: boolean;
@@ -120,7 +126,11 @@ export class NaturalDescription {
         failed: false,
       });
     } catch (error) {
-      this.status.set({ text: this.i18n.t('nd_failed', { error: message(error) }), failed: true });
+      const detail = message(error);
+      this.status.set({
+        text: detail ? this.i18n.t('nd_failed', { error: detail }) : this.i18n.t('nd_unreachable'),
+        failed: true,
+      });
     } finally {
       this.busy.set(false);
     }
@@ -130,6 +140,11 @@ export class NaturalDescription {
 /** Something short enough for the status line, whatever the request failed on. */
 function message(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
+    // Status 0 is not a status: the request never reached anything, so there is no answer to
+    // read and the status text is the browser's "Unknown Error". Showing that tells a reader
+    // nothing; what happened is that the API did not answer — it is restarting, or not running.
+    if (error.status === 0) return '';
+
     // The API answers a failure with a problem document whose `detail` is one readable sentence.
     const detail = (error.error as { detail?: unknown } | null)?.detail;
     if (typeof detail === 'string' && detail) return detail;

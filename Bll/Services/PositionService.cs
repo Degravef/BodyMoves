@@ -47,6 +47,9 @@ public class PositionService(IPositionRepository repository, IEmbeddingClient em
     {
         var entity = await repository.GetAsync(id, ct) ?? throw new NotFoundException("position", id);
 
+        // A built-in may have its description edited and nothing else — see Bll/Builtins.cs.
+        Builtins.RefuseUpdateBeyondDescription(entity, dto.Part, dto.Name, Json.ToText(dto.Joints, "{}"));
+
         // Only when the text it was computed from moved — the name feeds it too, so a rename is
         // a re-embedding — or when the row predates the column and the backfill never ran.
         // Re-embedding unchanged text is a call for nothing.
@@ -64,6 +67,7 @@ public class PositionService(IPositionRepository repository, IEmbeddingClient em
 
     public async Task DeleteAsync(string id, CancellationToken ct = default)
     {
+        Builtins.RefuseDelete("position", id);
         if (!await repository.DeleteAsync(id, ct)) throw new NotFoundException("position", id);
     }
 

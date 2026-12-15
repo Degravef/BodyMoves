@@ -22,7 +22,7 @@ The `WeatherForecast` scaffold from `dotnet new webapi` is gone. What is there n
 | --- | --- |
 | `Controllers/` | `PositionsController` (CRUD plus `POST /api/positions/reembed`), `PosesController`, `MovesController` (CRUD under `/api/…`), `LibraryController` (`GET /api/library` — the three lists in one document, which is what the SPA loads on start-up) and `DecomposeController` (`POST /api/decompose`) |
 | `Filters/` | `ValidationFilter` — runs the `Bll` validator for every bound argument that has one, so an action is only entered with a valid body |
-| `Handlers/` | `DomainExceptionHandler` — `NotFoundException` → 404, `ConflictException` → 409, `UpstreamException` → the status it carries (429 / 502 / 504), in one place |
+| `Handlers/` | `DomainExceptionHandler` — `NotFoundException` → 404, `ConflictException` → 409, `ReadOnlyEntryException` → 403, `UpstreamException` → the status it carries (429 / 502 / 504), in one place |
 
 Routes live under `/api` because `Web/src/environments/environment.ts` points there; `ng serve` reaches
 them through `Web/proxy.conf.json`, so the API needs no CORS policy.

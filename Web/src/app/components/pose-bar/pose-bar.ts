@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { MOVES, MOVE_ORDER, POSES, POSE_ORDER } from '../../core/poses';
+import { isBuiltin } from '../../core/positions';
 import { I18n } from '../../i18n/i18n';
 import { Layout } from '../../services/layout';
 import { LibraryStore } from '../../services/library-store';
@@ -26,13 +26,14 @@ export class PoseBar {
   private readonly library = inject(LibraryStore);
 
   protected readonly poses = computed<BarButton[]>(() => [
-    ...POSE_ORDER.map((key) => {
-      const label = this.i18n.poseLabel(key, POSES[key].label);
-      return { key, label, title: label, user: false };
+    ...this.library.builtinPoses().map((p) => {
+      const label = this.i18n.poseLabel(p.id, p.name);
+      return { key: p.id, label, title: label, user: false };
     }),
     // Poses the user saved (Positions tab → Whole pose): ★ buttons next to the built-in ones.
     ...this.library
       .poses()
+      .filter((p) => !isBuiltin(p))
       .map((p) => ({
         key: p.id,
         label: `★ ${p.name}`,
@@ -42,10 +43,10 @@ export class PoseBar {
   ]);
 
   protected readonly moves = computed<BarButton[]>(() => [
-    ...MOVE_ORDER.map((key) => {
-      const label = this.i18n.moveLabel(key, MOVES[key].label);
+    ...this.library.builtinMoves().map((m) => {
+      const label = this.i18n.moveLabel(m.id, m.name);
       return {
-        key,
+        key: m.id,
         label: `▶ ${label}`,
         title: this.i18n.t('mv_play_title', { name: label }),
         user: false,
@@ -54,6 +55,7 @@ export class PoseBar {
     // Moves the user saved (Positions tab → Move): dashed ▶ buttons after the built-in ones.
     ...this.library
       .moves()
+      .filter((m) => !isBuiltin(m))
       .map((m) => ({
         key: m.id,
         label: `▶ ${m.name}`,

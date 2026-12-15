@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { RootOffset, Stickboy } from './stickboy';
 import { JOINT_DEFS, JOINT_BY_NAME, GROUND_CONTACTS, WEBS } from './joint-defs';
-import { POSES } from './poses';
+import { POSES } from './builtins.fixture';
 
 /* ------------------------------------------------------------------ helpers */
 

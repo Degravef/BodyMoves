@@ -15,7 +15,8 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { Stickboy } from './stickboy';
 import { JOINT_DEFS, JOINT_BY_NAME, GROUND_CONTACTS } from './joint-defs';
-import { POSES, POSE_ORDER, lerpPose, easeInOut } from './poses';
+import { lerpPose, easeInOut } from './poses';
+import { POSES, POSE_ORDER } from './builtins.fixture';
 
 /* ------------------------------------------------------------------ helpers */
 

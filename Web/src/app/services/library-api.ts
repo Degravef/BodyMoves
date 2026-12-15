@@ -11,6 +11,7 @@ import {
   StoredPose,
   StoredPosition,
   emptyLibrary,
+  isBuiltin,
 } from '../core/positions';
 import { ChannelValues, RootOffset } from '../core/stickboy';
 import { MoveStep } from '../core/poses';
@@ -94,15 +95,25 @@ export class LibraryApi {
     const lib = emptyLibrary();
     lib.format = wire.format;
     lib.version = wire.version;
+    // The entries that ship with the app arrive here with everything else — they are rows since
+    // the SeedBuiltins migration. `builtin` is derived rather than sent: the id already says it,
+    // and a second field saying the same thing is a second field that can disagree.
     for (const part of PARTS)
       lib.positions[part] = (wire.positions?.[part] ?? []).map(
-        ({ id, name, description, joints }): StoredPosition => ({ id, name, description, joints }),
+        ({ id, name, description, joints }): StoredPosition => ({
+          id,
+          name,
+          description,
+          joints,
+          ...(isBuiltin({ id }) ? { builtin: true } : {}),
+        }),
       );
     lib.poses = (wire.poses ?? []).map(({ id, name, joints, root }): StoredPose => ({
       id,
       name,
       joints,
       root,
+      ...(isBuiltin({ id }) ? { builtin: true } : {}),
     }));
     lib.moves = (wire.moves ?? []).map(({ id, name, steps }): StoredMove => ({ id, name, steps }));
     return lib;

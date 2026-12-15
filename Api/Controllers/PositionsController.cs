@@ -7,7 +7,9 @@ namespace Api.Controllers;
 
 /// <summary>
 /// Saved positions of one body part — what the Positions tab lists under hand, arm, leg, foot and
-/// torso. The app's read-only built-ins are not here: they ship with the SPA.
+/// torso. The entries that ship with the app are here too, as <c>builtin:</c> rows: they have to
+/// be, or the matching step could not search them. What keeps them read-only is
+/// <c>Bll/Builtins.cs</c> — only a built-in position's description may be edited.
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]

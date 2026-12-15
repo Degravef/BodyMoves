@@ -35,6 +35,10 @@ public class MoveService(IMoveRepository repository) : IMoveService
     {
         var entity = await repository.GetAsync(id, ct) ?? throw new NotFoundException("move", id);
 
+        // Nothing of a built-in move is editable: unlike a position it carries no description,
+        // so there is no text anyone would need to tune.
+        Builtins.RefuseUpdate("move", id);
+
         entity.Name = dto.Name;
         entity.Steps = Json.ToText(dto.Steps, "[]");
         await repository.UpdateAsync(entity, ct);
@@ -43,6 +47,7 @@ public class MoveService(IMoveRepository repository) : IMoveService
 
     public async Task DeleteAsync(string id, CancellationToken ct = default)
     {
+        Builtins.RefuseDelete("move", id);
         if (!await repository.DeleteAsync(id, ct)) throw new NotFoundException("move", id);
     }
 }
