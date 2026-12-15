@@ -1,25 +1,14 @@
 <Solution>
-  <Folder Name="/Ai/">
-    <Project Path="Ai/Ai.csproj" />
-  </Folder>
-  <Folder Name="/Api/">
-    <Project Path="Api/Api.csproj" />
-  </Folder>
-  <Folder Name="/Bll/">
-    <Project Path="Bll/Bll.csproj" />
-  </Folder>
-  <Folder Name="/Core/">
-    <Project Path="Core/Core.csproj" />
-  </Folder>
-  <Folder Name="/Dal/">
-    <Project Path="Dal/Dal.csproj" />
-  </Folder>
-  <Folder Name="/Web/">
-    <Project Path="Web/Web.csproj" />
-  </Folder>
   <Folder Name="/_SolutionItems/">
     <File Path="compose.yaml" />
     <File Path="compose.override.yaml" />
     <File Path=".gitignore" />
   </Folder>
+  <Project Path="Ai/Ai.csproj" />
+  <Project Path="Api/Api.csproj" />
+  <Project Path="Bll/Bll.csproj" />
+  <Project Path="Core/Core.csproj" />
+  <Project Path="Dal/Dal.csproj" />
+  <Project Path="Integration/Integration.csproj" />
+  <Project Path="Web/Web.csproj" />
 </Solution>
