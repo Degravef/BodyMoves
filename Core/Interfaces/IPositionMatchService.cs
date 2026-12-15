@@ -16,9 +16,13 @@ public interface IPositionMatchService
 {
     /// <summary>
     /// The parts of a decomposition, each with what the library already holds for it, in the order
-    /// they came in. All of them are embedded in one call, so prefer this over a loop.
+    /// they came in — and the best of those merged into one pose. All of them are embedded in one
+    /// call, so prefer this over a loop.
+    ///
+    /// The composition is here rather than a step of its own because this is the tier that holds
+    /// the entities: a match is a search result and carries no joints.
     /// </summary>
-    Task<IReadOnlyList<PartMatchesDto>> MatchAsync(
+    Task<MatchedPartsDto> MatchAsync(
         IReadOnlyList<PartDescriptionDto> parts,
         CancellationToken ct = default);
 }

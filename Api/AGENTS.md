@@ -35,7 +35,7 @@ dotnet build BodyMoves.slnx
 
 ### `POST /api/decompose`
 
-The first two steps of pose generation, behind one route. It reads
+The first three steps of pose generation, behind one route. It reads
 `{ "description": "...", "language": "fr" | "en" | "nl" | null }` — what the inspector's
 natural-description form sends — and answers with the description split per body part, each part
 carrying the saved positions that already match it:
@@ -54,11 +54,27 @@ carrying the saved positions that already match it:
 }
 ```
 
-An empty `matches` is the answer that means "nothing saved resembles this", and it is what the
-step after this one — generating the part — will key off. The full pipeline this route is growing
-into is: decompose, match, generate what is missing, recompose, check the joint and gravity
-constraints, loop. Steps one and two are here; the orchestration lives in `Bll`, which is why
-matching is `IPositionMatchService` and not something hung off the controller.
+…plus `pose`, the best match of each part assembled into one:
+
+```json
+"pose": {
+  "positionIds": ["user:…", "user:…"],
+  "joints": { "spine": { "flex": 5 }, "elbow_R": { "flex": 115 }, "index_mcp_R": { "flex": 88 } }
+}
+```
+
+An empty `matches` is the answer that means "nothing saved resembles this", and that part is
+simply absent from `pose` — this step assembles, it does not generate, so the pose stays partial
+until every part is covered. The joints come back **sided** (`elbow_R`), the shape a row of
+`poses` has: a saved position's own joints are side-less because one entry serves both sides, and
+composing puts the side back on. A side the description never named counts as both, and the torso
+keeps its names unchanged.
+
+The full pipeline this route is growing into is: decompose, match, generate what is missing,
+recompose, check the joint and gravity constraints, loop. Steps one to three are here — the
+recomposition is `Bll/PoseComposition.cs`, still a pure function because nothing is checked yet.
+The orchestration lives in `Bll`, which is why matching is `IPositionMatchService` and not
+something hung off the controller.
 
 Two chains, both from `DecomposeService`:
 
@@ -80,8 +96,12 @@ the other knobs. **A failing embedding fails the whole route** rather than answe
 matches: a silent empty match is read downstream as "generate it", which pays a model call to
 re-create a position that already exists — the exact cost this step exists to avoid.
 
-`Matching:MinSimilarity` (0.7) has no right value known in advance. Err high — a wrong reuse is a
-wrong pose, a miss is only a generation.
+`Matching:MinSimilarity` is **0** and `Matching:MaxMatches` **1** for now: no real threshold, and
+the composition takes the nearest neighbour of each part because nothing yet can generate the
+rest. Note 0 is not quite "no threshold" — cosine similarity runs from -1 to 1, so a part whose
+nearest neighbour points away from it still comes back empty; `-1` is the value that keeps
+everything. Raise the threshold once there is something to compare against, and err high: a wrong
+reuse is a wrong pose, a miss is only a generation.
 
 It is tuned by turning it off. Set it to 0 for a run: every part then comes back with its nearest
 neighbours and their scores, the SPA panel shows them, and the threshold is read off those

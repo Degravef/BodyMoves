@@ -90,6 +90,23 @@
         @if (!decomposition.parts.length && !decomposition.constraints.length) {
           <p class="muted">{{ i18n.t('nd_nothing') }}</p>
         }
+
+        <h4 class="nd-result-title">{{ i18n.t('nd_pose') }}</h4>
+        @if (decomposition.pose.positionIds.length) {
+          <p class="muted">
+            {{
+              i18n.t('nd_pose_from', {
+                n: decomposition.pose.positionIds.length,
+                total: decomposition.parts.length,
+              })
+            }}
+          </p>
+          <button type="button" class="btn nd-pose-apply" (click)="applyPose()">
+            {{ i18n.t('nd_pose_apply') }}
+          </button>
+        } @else {
+          <p class="muted">{{ i18n.t('nd_pose_empty') }}</p>
+        }
       </div>
     }
   </div>

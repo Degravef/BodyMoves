@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ListKey, PARTS } from '../../core/positions';
 import { I18n } from '../../i18n/i18n';
+import { LibraryStore } from '../../services/library-store';
 import { Decomposition, PartDescription, PoseApi } from '../../services/pose-api';
 
 /** Outcome of the last submit, shown in the status line. */
@@ -29,6 +30,7 @@ interface Status {
 export class NaturalDescription {
   protected readonly i18n = inject(I18n);
   private readonly api = inject(PoseApi);
+  private readonly library = inject(LibraryStore);
 
   /** Folded by default: the joint region is what the panel is usually opened for. */
   protected readonly open = signal(false);
@@ -61,6 +63,23 @@ export class NaturalDescription {
 
   protected onDescription(event: Event) {
     this.description.set((event.target as HTMLTextAreaElement).value);
+  }
+
+  /**
+   * Put the recomposed pose on the figure.
+   *
+   * Only the parts the library had something for are covered — the rest of the figure is left as
+   * it is, because this step assembles what exists and does not yet generate what does not.
+   */
+  protected applyPose() {
+    const decomposition = this.result();
+    if (!decomposition) return;
+
+    const covered = decomposition.parts
+      .filter((p) => p.matches.length)
+      .map((p) => ({ part: p.part, side: p.side === 'left' ? 'L' : p.side === 'right' ? 'R' : null }));
+
+    this.library.applyComposedPose(covered, decomposition.pose.joints);
   }
 
   /**

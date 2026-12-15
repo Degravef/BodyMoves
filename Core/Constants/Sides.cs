@@ -14,6 +14,20 @@ public static class Sides
 
     public static readonly IReadOnlyList<string> All = [Left, Right];
 
+    /// <summary>
+    /// The letter a sided joint name ends in. A saved position's joints are side-less
+    /// (<c>elbow</c>) because the same entry serves both sides; a pose's are not
+    /// (<c>elbow_L</c>), because a pose is the whole body at once. Composing one from the other
+    /// is a suffix, and these are the two letters — the wire format of a joint name, the same way
+    /// the values above are the wire format of a side.
+    /// </summary>
+    public static string? SuffixOf(string? side) => side switch
+    {
+        Left => "L",
+        Right => "R",
+        _ => null,
+    };
+
     /// <summary><c>null</c> is valid — see the remarks on the class.</summary>
     public static bool IsValid(string? side) => side is null || All.Contains(side);
 }

@@ -77,8 +77,8 @@ services:
       # its nearest neighbours and their scores, and the SPA panel shows them.
       # The defaults mirror appsettings.json; they are written out because Compose has no way to
       # leave a mapped variable unset, and an empty string is not a double.
-      Matching__MinSimilarity: "${Matching__MinSimilarity:-0.7}"
-      Matching__MaxMatches: "${Matching__MaxMatches:-3}"
+      Matching__MinSimilarity: "${Matching__MinSimilarity:-0.0}"
+      Matching__MaxMatches: "${Matching__MaxMatches:-1}"
     ports:
       - "5210:8080"
     depends_on:

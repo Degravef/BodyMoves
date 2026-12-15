@@ -3,6 +3,7 @@ import { Service, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Part } from '../core/positions';
+import { ChannelValues } from '../core/stickboy';
 
 /** Which side a part description is about; `null` for the torso and when the text never says one. */
 export type Side = 'left' | 'right';
@@ -15,7 +16,7 @@ export interface PositionMatch {
   name: string;
   /** The prose the match was actually made on; empty on an entry saved without one. */
   description: string;
-  /** Cosine similarity in [0, 1], 1 being identical. The API only sends those above its threshold. */
+  /** Cosine similarity in [-1, 1], 1 being identical. The API only sends those above its threshold. */
   similarity: number;
 }
 
@@ -34,6 +35,20 @@ export interface PartDescription {
 }
 
 /**
+ * The parts that were found, assembled into one pose — the wire shape of `ComposedPoseDto`.
+ *
+ * `joints` uses sided names (`elbow_L`), the shape a saved whole pose has; a position's own joints
+ * are side-less because one entry serves both sides, and composing puts the side back on. It only
+ * covers the parts the library had something for, so the pose is partial until every part matches
+ * — this step assembles, it does not generate.
+ */
+export interface ComposedPose {
+  /** The saved positions that went into it, in the order the parts came. */
+  positionIds: string[];
+  joints: Record<string, ChannelValues>;
+}
+
+/**
  * A description split in two: what each body part does, and what holds for the whole body.
  * `constraints` is everything that belongs to no part in particular — weight distribution, facing,
  * overall height, the name of the stance.
@@ -41,6 +56,7 @@ export interface PartDescription {
 export interface Decomposition {
   parts: PartDescription[];
   constraints: string[];
+  pose: ComposedPose;
 }
 
 /** A description on its way out. `language` is the bare code the API takes — 'fr', not 'fr-BE'. */

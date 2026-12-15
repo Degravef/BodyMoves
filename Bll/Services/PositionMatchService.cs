@@ -11,11 +11,11 @@ public class PositionMatchService(
     IEmbeddingClient embeddings,
     MatchingOptions options) : IPositionMatchService
 {
-    public async Task<IReadOnlyList<PartMatchesDto>> MatchAsync(
+    public async Task<MatchedPartsDto> MatchAsync(
         IReadOnlyList<PartDescriptionDto> parts,
         CancellationToken ct = default)
     {
-        if (parts.Count is 0) return [];
+        if (parts.Count is 0) return new MatchedPartsDto([], PoseComposition.Compose([]));
 
         // One call for the whole decomposition rather than one per part: it is one round-trip
         // instead of five, and the step sits in front of someone waiting for a pose.
@@ -25,6 +25,7 @@ public class PositionMatchService(
             ct);
 
         var matched = new List<PartMatchesDto>(parts.Count);
+        var chosen = new List<PoseComposition.Chosen>(parts.Count);
         for (var i = 0; i < parts.Count; i++)
         {
             // Sequential, not parallel: these share one DbContext, which is not thread-safe, and
@@ -46,8 +47,13 @@ public class PositionMatchService(
                     n.Position.Name,
                     n.Position.Description,
                     n.Similarity))]));
+
+            // The nearest one, which is what the ranking was for. A part with nothing above the
+            // threshold contributes nothing: this step assembles, it does not generate.
+            if (neighbours.Count > 0)
+                chosen.Add(new PoseComposition.Chosen(parts[i].Part, parts[i].Side, neighbours[0].Position));
         }
 
-        return matched;
+        return new MatchedPartsDto(matched, PoseComposition.Compose(chosen));
     }
 }

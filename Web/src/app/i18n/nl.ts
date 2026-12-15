@@ -166,6 +166,11 @@ export const nl: Dict = {
     pos_description_placeholder: 'bv. alle vingers opgerold op de handpalm, duim eroverheen…',
     pos_description_hint:
       'Optioneel. Dit is de tekst die de AI vergelijkt om deze houding te hergebruiken in plaats van ze opnieuw te genereren.',
+    nd_pose: 'Samengestelde houding',
+    nd_pose_from: 'Samengesteld uit {n} opgeslagen houding(en), van {total} deel/delen.',
+    nd_pose_apply: 'Toepassen op de figuur',
+    nd_pose_empty: 'Geen opgeslagen houding komt overeen: niets samen te stellen.',
+    nd_pose_applied: 'Samengestelde houding toegepast ({n} deel/delen).',
     nd_match: 'al in de bibliotheek: “{name}” ({score} %)',
     nd_no_match: 'geen opgeslagen houding komt overeen',
   },

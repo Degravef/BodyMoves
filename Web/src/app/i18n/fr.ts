@@ -168,6 +168,11 @@ export const fr: Dict = {
       'ex. tous les doigts enroulés jusque sur la paume, le pouce par-dessus…',
     pos_description_hint:
       'Facultatif. C’est ce texte que l’IA compare pour retrouver cette position plutôt que de la régénérer.',
+    nd_pose: 'Pose recomposée',
+    nd_pose_from: 'Assemblée à partir de {n} position(s) enregistrée(s), sur {total} partie(s).',
+    nd_pose_apply: 'Appliquer au pantin',
+    nd_pose_empty: 'Aucune position enregistrée ne correspond : rien à recomposer.',
+    nd_pose_applied: 'Pose recomposée appliquée ({n} partie(s)).',
     nd_match: 'déjà en bibliothèque : « {name} » ({score} %)',
     nd_no_match: 'aucune position enregistrée ne correspond',
   },

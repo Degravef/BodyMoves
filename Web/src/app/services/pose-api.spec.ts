@@ -20,6 +20,9 @@ const ANSWER: Decomposition = {
     { part: 'torso', side: null, description: 'Buste de trois quarts.', matches: [] },
   ],
   constraints: ['Posture gong bu.', '70 % du poids sur la jambe arrière.'],
+  // Only the arm matched, so only the arm is in the composed pose — and its joints come back
+  // sided, which is what composing a side-less saved position does.
+  pose: { positionIds: ['user:a'], joints: { elbow_R: { flex: 10 } } },
 };
 
 describe('the pose API', () => {

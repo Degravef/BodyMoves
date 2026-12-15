@@ -20,12 +20,14 @@ import {
   mergeLibrary,
   movesUsing,
   parseLibrary,
+  partJointNames,
   removePosition,
   renamePosition,
   serialize,
   updateMove,
 } from '../core/positions';
 import { MoveStep } from '../core/poses';
+import { ChannelValues } from '../core/stickboy';
 import { I18n } from '../i18n/i18n';
 import { LibraryApi } from './library-api';
 import { SkeletonStore } from './skeleton-store';
@@ -133,6 +135,33 @@ export class LibraryStore {
         name: this.i18n.positionName(position),
         side: SIDED[part] ? sideWord : this.i18n.t('part_torso'),
       }),
+      clamped.length ? [this.i18n.t('pos_clamped', { n: clamped.length })] : [],
+    );
+  }
+
+  /**
+   * Apply a pose recomposed from saved positions — what `POST /api/decompose` assembled out of the
+   * parts it found in the library.
+   *
+   * `covered` is the parts that contributed, so that every joint of each of them is reset before
+   * the composed values land: a part is defined by the position chosen for it, not merged into
+   * whatever the figure was already doing. The parts nobody matched are left untouched, which is
+   * the honest reading of a pose that is still partial. A side the description never named counts
+   * as both.
+   */
+  applyComposedPose(
+    covered: { part: Part; side: string | null }[],
+    joints: Record<string, ChannelValues>,
+  ) {
+    const names = covered.flatMap(({ part, side }) =>
+      SIDED[part] && side === null
+        ? [...partJointNames(part, 'L'), ...partJointNames(part, 'R')]
+        : partJointNames(part, side),
+    );
+    const clamped = this.skel.stickboy.setPartial(names, joints);
+    this.skel.touch();
+    this.say(
+      this.i18n.t('nd_pose_applied', { n: covered.length }),
       clamped.length ? [this.i18n.t('pos_clamped', { n: clamped.length })] : [],
     );
   }

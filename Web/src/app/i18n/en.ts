@@ -171,6 +171,11 @@ export const en: Dict = {
     pos_description_placeholder: 'e.g. every finger curled onto the palm, thumb over the others…',
     pos_description_hint:
       'Optional. This is the text the AI compares against to reuse this position instead of generating it again.',
+    nd_pose: 'Recomposed pose',
+    nd_pose_from: 'Assembled from {n} saved position(s), out of {total} part(s).',
+    nd_pose_apply: 'Apply to the figure',
+    nd_pose_empty: 'No saved position matches: nothing to recompose.',
+    nd_pose_applied: 'Recomposed pose applied ({n} part(s)).',
     nd_match: 'already in the library: “{name}” ({score}%)',
     nd_no_match: 'no saved position matches',
   },

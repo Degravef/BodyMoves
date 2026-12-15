@@ -20,9 +20,8 @@ public class DecomposeService(IDecomposeClient client, IPositionMatchService mat
         // Trimmed here rather than in the client: the other side rejects a blank description, and
         // what the user typed in a textarea routinely ends in a newline.
         var decomposition = await client.DecomposeAsync(dto.Description.Trim(), dto.Language, ct);
+        var matched = await matcher.MatchAsync(decomposition.Parts, ct);
 
-        return new MatchedDecompositionDto(
-            await matcher.MatchAsync(decomposition.Parts, ct),
-            decomposition.Constraints);
+        return new MatchedDecompositionDto(matched.Parts, decomposition.Constraints, matched.Pose);
     }
 }
