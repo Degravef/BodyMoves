@@ -9,7 +9,7 @@ public class SavePoseValidator : AbstractValidator<SavePoseDto>
     public SavePoseValidator()
     {
         RuleFor(p => p.Id).OptionalEntryId();
-        RuleFor(p => p.Description).EntryDescription();
+        RuleFor(p => p.Name).EntryName();
         RuleFor(p => p.Joints).JointMap();
         RuleFor(p => p.Root).RootOffset();
     }

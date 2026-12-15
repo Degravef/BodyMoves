@@ -43,6 +43,7 @@ public class PositionMatchService(
                 [.. neighbours.Select(n => new PositionMatchDto(
                     n.Position.Id,
                     n.Position.Part,
+                    n.Position.Name,
                     n.Position.Description,
                     n.Similarity))]));
         }

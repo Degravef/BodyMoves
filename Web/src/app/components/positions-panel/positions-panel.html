@@ -58,6 +58,19 @@
       <button type="button" class="btn primary" (click)="save()">{{ saveLabel() }}</button>
     </div>
 
+    @if (!whole() && !isMove()) {
+      <textarea
+        class="pos-description-input"
+        rows="2"
+        maxlength="500"
+        [placeholder]="i18n.t('pos_description_placeholder')"
+        [attr.aria-label]="i18n.t('pos_description_label')"
+        [value]="description()"
+        (input)="onDescription($event)"
+      ></textarea>
+      <p class="muted pos-description-hint">{{ i18n.t('pos_description_hint') }}</p>
+    }
+
     <h3>{{ i18n.t('pos_yours') }}</h3>
     @if (saved().length) {
       <ul class="pos-list">

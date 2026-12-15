@@ -37,12 +37,22 @@ export const SIDED: Record<Part, boolean> = {
   torso: false,
 };
 export const MAX_NAME = 60;
+
+/** Cap of a position's description — prose, so far longer than a name. Mirrors `LibraryFormat.MaxDescription`. */
+export const MAX_DESCRIPTION = 500;
 export const MAX_STEPS = 50;
 export const DURATION = { min: 0.05, max: 10 };
 
 export interface StoredPosition {
   id: string;
+  /** The short label the list shows — a reference token, reusable inside a longer description. */
   name: string;
+  /**
+   * What the position is, in words ("tous les doigts enroulés sur la paume, le pouce par-dessus").
+   * Optional, and absent on built-ins. The API embeds it, which is how the pose generator finds a
+   * saved position instead of paying a model call to re-create it.
+   */
+  description?: string;
   builtin?: boolean;
   joints: Record<string, ChannelValues>;
 }
@@ -423,6 +433,9 @@ function uniqueName(list: { name: string }[], wanted: string): string {
     if (!names.has(`${wanted} (${n})`.toLowerCase())) return `${wanted} (${n})`;
 }
 
+/** Collapsed and capped, but newlines survive: a description is prose, not a label. */
+const cleanDescription = (text: unknown) => String(text ?? '').trim().slice(0, MAX_DESCRIPTION);
+
 const cleanName = (name: unknown) =>
   String(name ?? '')
     .trim()
@@ -436,11 +449,16 @@ export function addPosition(
   name: string,
   joints: Record<string, ChannelValues>,
   id = makeId(),
+  description = '',
 ): StoredPosition {
   const list = listOf(lib, part);
+  const clean = cleanDescription(description);
   const entry: StoredPosition = {
     id,
     name: uniqueName(list, cleanName(name) || 'Position'),
+    // Written only when there is one, so an exported file keeps the shape it had before the
+    // field existed and a round-trip through it stays identical.
+    ...(clean ? { description: clean } : {}),
     joints,
   };
   (list as StoredPosition[]).push(entry);
@@ -537,6 +555,11 @@ export function validateLibrary(
       if (!name) problems.push(`${at}.name: a non-empty text is required`);
       if (typeof p['name'] === 'string' && p['name'].trim().length > MAX_NAME)
         warnings.push(`${at}.name: shortened to ${MAX_NAME} characters`);
+      if (p['description'] !== undefined && typeof p['description'] !== 'string')
+        problems.push(`${at}.description: must be a text when present`);
+      if (typeof p['description'] === 'string' && p['description'].trim().length > MAX_DESCRIPTION)
+        warnings.push(`${at}.description: shortened to ${MAX_DESCRIPTION} characters`);
+      const description = cleanDescription(p['description']);
       if (p['id'] !== undefined && (typeof p['id'] !== 'string' || !p['id']))
         problems.push(`${at}.id: must be a non-empty text when present`);
       if (typeof p['id'] === 'string' && p['id'].startsWith('builtin:'))
@@ -594,7 +617,7 @@ export function validateLibrary(
         id = makeId();
       }
       seenIds.add(`${part}/${id}`);
-      library.positions[part].push({ id, name, joints });
+      library.positions[part].push({ id, name, ...(description ? { description } : {}), joints });
     });
   }
 

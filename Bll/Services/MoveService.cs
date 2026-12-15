@@ -8,7 +8,7 @@ namespace Bll.Services;
 /// <inheritdoc cref="IMoveService"/>
 public class MoveService(IMoveRepository repository) : IMoveService
 {
-    internal static MoveDto ToDto(Move m) => new(m.Id, m.Description, Json.ToElement(m.Steps));
+    internal static MoveDto ToDto(Move m) => new(m.Id, m.Name, Json.ToElement(m.Steps));
 
     public async Task<IReadOnlyList<MoveDto>> GetAllAsync(CancellationToken ct = default) =>
         [.. (await repository.GetAllAsync(ct)).Select(ToDto)];
@@ -24,7 +24,7 @@ public class MoveService(IMoveRepository repository) : IMoveService
         var entity = new Move
         {
             Id = id,
-            Description = dto.Description,
+            Name = dto.Name,
             Steps = Json.ToText(dto.Steps, "[]"),
         };
         await repository.AddAsync(entity, ct);
@@ -35,7 +35,7 @@ public class MoveService(IMoveRepository repository) : IMoveService
     {
         var entity = await repository.GetAsync(id, ct) ?? throw new NotFoundException("move", id);
 
-        entity.Description = dto.Description;
+        entity.Name = dto.Name;
         entity.Steps = Json.ToText(dto.Steps, "[]");
         await repository.UpdateAsync(entity, ct);
         return ToDto(entity);

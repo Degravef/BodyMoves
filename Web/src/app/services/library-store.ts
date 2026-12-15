@@ -137,13 +137,21 @@ export class LibraryStore {
     );
   }
 
-  /** Save the current position of a body part, read from `side`. */
-  savePosition(part: Part, side: string, name: string) {
+  /**
+   * Save the current position of a body part, read from `side`.
+   *
+   * `description` is what the position is in words; the API embeds it, so a position saved with
+   * one can be found again by the pose generator instead of being re-created. Empty is allowed —
+   * the match then falls back to the name alone, which is weaker but not broken.
+   */
+  savePosition(part: Part, side: string, name: string, description = '') {
     const entry = addPosition(
       this.lib,
       part,
       name,
       capturePosition(this.skel.stickboy, part, side),
+      undefined,
+      description,
     );
     this.changed(this.api.create(part, entry));
     this.say(this.i18n.t('pos_saved', { name: entry.name }));

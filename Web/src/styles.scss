@@ -843,6 +843,19 @@ summary small {
 .nd-list li {
   margin-bottom: 4px;
 }
+.pos-description-input {
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+  resize: vertical;
+}
+
+.pos-description-hint {
+  margin: 0.2rem 0 0 0;
+  font-size: 0.8em;
+}
+
 .nd-matches,
 .nd-no-match {
   margin: 0.15rem 0 0 0;

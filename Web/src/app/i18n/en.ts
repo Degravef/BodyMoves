@@ -167,6 +167,10 @@ export const en: Dict = {
     nd_constraints: 'Whole body',
     nd_nothing: 'Nothing was recognised in that description.',
     nd_failed: 'Could not be decomposed: {error}',
+    pos_description_label: 'Position description',
+    pos_description_placeholder: 'e.g. every finger curled onto the palm, thumb over the others…',
+    pos_description_hint:
+      'Optional. This is the text the AI compares against to reuse this position instead of generating it again.',
     nd_match: 'already in the library: “{name}” ({score}%)',
     nd_no_match: 'no saved position matches',
   },

@@ -15,7 +15,22 @@ public class Position
     /// <summary>One of <see cref="Constants.BodyParts"/> — hand, arm, leg, foot or torso.</summary>
     public string Part { get; set; } = string.Empty;
 
-    /// <summary>What the user called it; the SPA shows this as the entry's name.</summary>
+    /// <summary>
+    /// What the user called it, and what the SPA shows in the list — a short reference token
+    /// ("poing serré") meant to be reusable inside a longer description of a whole pose
+    /// ("bras tendu, poing serré"). It is a label, not a definition.
+    /// </summary>
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>
+    /// What the position actually is, in words: "tous les doigts sont enroulés jusque sur la
+    /// paume, le pouce par-dessus les autres doigts". This is the text
+    /// <see cref="Embedding"/> is computed from — a name is too short to match anything against,
+    /// and this is the same register as a part description coming out of a decomposition, which
+    /// is what gets searched with.
+    ///
+    /// May be empty on a row written before the column existed.
+    /// </summary>
     public string Description { get; set; } = string.Empty;
 
     /// <summary>
@@ -25,8 +40,9 @@ public class Position
     public string Joints { get; set; } = "{}";
 
     /// <summary>
-    /// <see cref="Description"/> as a vector, so that a description coming out of a decomposition
-    /// can be matched against this one without the two having to use the same words.
+    /// <see cref="Name"/> and <see cref="Description"/> as one vector, so that a part description
+    /// coming out of a decomposition can be matched against this position without the two having
+    /// to use the same words.
     ///
     /// A plain <c>float[]</c> for the same reason <see cref="Joints"/> is a plain string: the tier
     /// that mapped it is the only one that knows it is a <c>vector(1024)</c> column, and

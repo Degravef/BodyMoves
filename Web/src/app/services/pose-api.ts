@@ -11,6 +11,9 @@ export type Side = 'left' | 'right';
 export interface PositionMatch {
   id: string;
   part: Part;
+  /** The label of the saved entry — what to show. */
+  name: string;
+  /** The prose the match was actually made on; empty on an entry saved without one. */
   description: string;
   /** Cosine similarity in [0, 1], 1 being identical. The API only sends those above its threshold. */
   similarity: number;

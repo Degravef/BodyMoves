@@ -8,7 +8,7 @@ namespace Core.Dtos;
 /// same position" from "this merely sounds alike" is not knowable in advance — it is tuned by
 /// looking at these numbers on real descriptions.
 /// </summary>
-public record PositionMatchDto(string Id, string Part, string Description, double Similarity);
+public record PositionMatchDto(string Id, string Part, string Name, string Description, double Similarity);
 
 /// <summary>
 /// One part of a decomposition, with what the library already holds for it.

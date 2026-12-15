@@ -16,7 +16,7 @@ public class SaveMoveValidator : AbstractValidator<SaveMoveDto>
     public SaveMoveValidator(IPoseRepository poses)
     {
         RuleFor(m => m.Id).OptionalEntryId();
-        RuleFor(m => m.Description).EntryDescription();
+        RuleFor(m => m.Name).EntryName();
         RuleFor(m => m.Steps).MoveSteps();
 
         RuleFor(m => m.Steps)

@@ -8,7 +8,7 @@ namespace Dal.Repositories;
 public class PoseRepository(BodyMovesDbContext db) : IPoseRepository
 {
     public async Task<IReadOnlyList<Pose>> GetAllAsync(CancellationToken ct = default) =>
-        await db.Poses.AsNoTracking().OrderBy(p => p.Description).ToListAsync(ct);
+        await db.Poses.AsNoTracking().OrderBy(p => p.Name).ToListAsync(ct);
 
     public Task<Pose?> GetAsync(string id, CancellationToken ct = default) =>
         db.Poses.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id, ct);

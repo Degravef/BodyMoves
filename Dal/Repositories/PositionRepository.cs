@@ -12,7 +12,7 @@ public class PositionRepository(BodyMovesDbContext db) : IPositionRepository
         await db.Positions
                 .AsNoTracking()
                 .Where(p => part == null || p.Part == part)
-                .OrderBy(p => p.Part).ThenBy(p => p.Description)
+                .OrderBy(p => p.Part).ThenBy(p => p.Name)
                 .ToListAsync(ct);
 
     public Task<Position?> GetAsync(string id, CancellationToken ct = default) =>

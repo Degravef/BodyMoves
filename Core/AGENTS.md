@@ -21,7 +21,7 @@ The two rules that keep this true in practice are fluent EF mapping (see `data-a
 
 | Folder | Holds |
 | --- | --- |
-| `Constants/` | `BodyParts` (hand, arm, leg, foot, torso), `Sides` and `Languages` (the wire values the decomposition uses), `LibraryFormat` (the `kungfu-positions` envelope and its limits), and `Embeddings` (the vector width every tier has to agree on, plus `EmbeddingKind`) |
+| `Constants/` | `BodyParts` (hand, arm, leg, foot, torso), `Sides` and `Languages` (the wire values the decomposition uses), `LibraryFormat` (the `kungfu-positions` envelope, `MaxName` 60 and `MaxDescription` 500), and `Embeddings` (the vector width every tier has to agree on, plus `EmbeddingKind`) |
 | `Entities/` | `Position`, `Pose`, `Move` — the rows of the three tables |
 | `Dtos/` | the wire shapes, plus `LibraryDto` (the three lists under one envelope), the decomposition ones (`DecomposeDescriptionDto`, `DecompositionDto`, `PartDescriptionDto`) and the matching ones (`PositionMatchDto`, `PartMatchesDto`, `MatchedDecompositionDto`) |
 | `Interfaces/` | one repository and one service contract per entity, plus `ILibraryService`, `IDecomposeService`, `IPositionMatchService`, `IEmbeddingBackfillService` (implemented in `Bll`) and `IDecomposeClient`, `IEmbeddingClient` (implemented in `Integration`) |
@@ -32,10 +32,23 @@ The two decomposition interfaces are the pattern worth copying: a service contra
 above and a client contract for the tier beside, both declared here, so `Bll` can call an outside
 service without referencing the project that reaches it.
 
+An entry's text is two fields, and they are not interchangeable. `Name` is the short label the
+list shows — a reference token meant to be reused inside a longer description ("bras tendu, poing
+serré"). `Description`, on `Position` only, is what the position actually is in words ("tous les
+doigts enroulés jusque sur la paume, le pouce par-dessus"); it is the half that carries meaning,
+and it is the same register as a part description coming out of a decomposition, which is what
+gets searched with. `Pose` and `Move` carry a `Name` and nothing else.
+
+Both sides of the wire now spell them the same way, so `Web/src/app/services/library-api.ts` has
+no translation layer left — it used to rename `description` to `name` on every entry.
+
 `Position.Embedding` follows the same rule as the `jsonb` payloads below: it is a plain
 `float[]`, and only `Dal` knows it is a `vector(1024)` column. Its width is
 `Constants.Embeddings.Dimensions` rather than a setting, because it is baked into the column —
-changing it is a migration, not a configuration change.
+changing it is a migration, not a configuration change. The text embedded is the name and the
+description together (`Bll/EmbeddingText.cs`, one place so a write and a backfill cannot disagree);
+with no description it falls back to the name alone, which is what a row saved before the column
+existed has.
 
 The `jsonb` payloads are modelled twice on purpose: entities carry the raw JSON **text** (a `string`, so
 `Core` needs no serializer), DTOs carry a `JsonElement` so the API emits real JSON rather than an escaped

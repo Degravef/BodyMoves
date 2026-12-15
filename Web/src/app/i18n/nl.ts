@@ -162,6 +162,10 @@ export const nl: Dict = {
     nd_constraints: 'Hele lichaam',
     nd_nothing: 'Er is niets herkend in die beschrijving.',
     nd_failed: 'Kon niet worden opgesplitst: {error}',
+    pos_description_label: 'Beschrijving van de houding',
+    pos_description_placeholder: 'bv. alle vingers opgerold op de handpalm, duim eroverheen…',
+    pos_description_hint:
+      'Optioneel. Dit is de tekst die de AI vergelijkt om deze houding te hergebruiken in plaats van ze opnieuw te genereren.',
     nd_match: 'al in de bibliotheek: “{name}” ({score} %)',
     nd_no_match: 'geen opgeslagen houding komt overeen',
   },

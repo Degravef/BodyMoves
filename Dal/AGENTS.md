@@ -23,19 +23,25 @@ and `Pgvector.EntityFrameworkCore`.
 
 | Table | Columns |
 | --- | --- |
-| `positions` | `id`, `part` (hand / arm / leg / foot / torso), `description`, `joints` **jsonb**, `embedding` **vector(1024)**, nullable |
-| `poses` | `id`, `description`, `joints` **jsonb**, `root` **jsonb** |
-| `moves` | `id`, `description`, `steps` **jsonb** |
+| `positions` | `id`, `part` (hand / arm / leg / foot / torso), `name`, `description`, `joints` **jsonb**, `embedding` **vector(1024)**, nullable |
+| `poses` | `id`, `name`, `joints` **jsonb**, `root` **jsonb** |
+| `moves` | `id`, `name`, `steps` **jsonb** |
 
 `part` is guarded by a check constraint as well as by the validator in `Bll`, so a bad row cannot be
 written around the API. A move's steps reference a pose by id but are deliberately **not** a foreign key:
 a step may name a built-in pose, which lives in the SPA and has no row — `SaveMoveValidator` checks the
 ones that do.
 
+`name` is the short label (60), `description` is prose about the position (500) and exists on
+`positions` only. The column was called `description` and held the name until the
+`RenameDescriptionToNameAndAddDescription` migration — which is a `RenameColumn`, not a drop and
+re-add, so the text saved before it stayed with the name. EF scaffolds that pair the other way
+round; the migration is hand-corrected and says so.
+
 ### `positions.embedding`
 
-`description` as a vector, so that a part description coming out of a decomposition can be matched
-against a saved position without the two using the same words. `Core` holds a plain `float[]`; the
+The name and the description as one vector, so that a part description coming out of a
+decomposition can be matched against a saved position without the two using the same words. `Core` holds a plain `float[]`; the
 conversion to pgvector's own type is a value converter in `PositionConfiguration`, the same split
 as `Joints`, which is a `string` there and `jsonb` here. A converted array also needs a
 `ValueComparer`, or EF compares references and misses a vector written in place.

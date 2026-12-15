@@ -8,7 +8,7 @@ public class Move
 {
     public string Id { get; set; } = string.Empty;
 
-    public string Description { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
 
     /// <summary>
     /// The steps, as a JSON array: <c>[ { "pose": "guard", "duration": 0.45 }, … ]</c>. <c>pose</c> is

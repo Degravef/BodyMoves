@@ -62,9 +62,10 @@ The client chunks at 128 so a backfill of the whole library is still one call fr
 point of view.
 
 **`input_type` is not optional here.** Voyage prepends a different instruction to a query and to a
-document, and the two sides of this retrieval are genuinely different texts: what is stored is what
-a user called an entry ("Poing"), and what is searched with is what a decomposition wrote ("Main
-droite fermée en poing."). Descriptions are embedded as `document`, part descriptions as `query`.
+document, and the two sides of this retrieval play different roles: what is stored is a saved
+position's own description ("tous les doigts enroulés jusque sur la paume, le pouce par-dessus"),
+and what is searched with is what a decomposition wrote ("Main droite fermée en poing."). Saved
+positions are embedded as `document`, part descriptions as `query`.
 
 **Three answers are refused rather than passed on**: fewer vectors than there were texts, a vector
 whose `index` cannot be lined up with its text, and a vector of a width other than

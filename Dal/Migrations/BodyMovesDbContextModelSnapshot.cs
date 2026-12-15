@@ -30,11 +30,11 @@ namespace Dal.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("id");
 
-                    b.Property<string>("Description")
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(60)
                         .HasColumnType("character varying(60)")
-                        .HasColumnName("description");
+                        .HasColumnName("name");
 
                     b.Property<string>("Steps")
                         .IsRequired()
@@ -53,16 +53,16 @@ namespace Dal.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("id");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("character varying(60)")
-                        .HasColumnName("description");
-
                     b.Property<string>("Joints")
                         .IsRequired()
                         .HasColumnType("jsonb")
                         .HasColumnName("joints");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("name");
 
                     b.Property<string>("Root")
                         .IsRequired()
@@ -83,8 +83,10 @@ namespace Dal.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("character varying(60)")
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasDefaultValue("")
                         .HasColumnName("description");
 
                     b.Property<Vector>("Embedding")
@@ -95,6 +97,12 @@ namespace Dal.Migrations
                         .IsRequired()
                         .HasColumnType("jsonb")
                         .HasColumnName("joints");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("name");
 
                     b.Property<string>("Part")
                         .IsRequired()

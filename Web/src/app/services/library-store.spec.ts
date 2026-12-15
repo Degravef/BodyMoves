@@ -28,25 +28,26 @@ describe('the saved library, through the API', () => {
 
   afterEach(() => TestBed.inject(HttpTestingController).verify());
 
-  it('loads every list from one call, mapping description back to name', async () => {
+  it('loads every list from one call, the wire names matching the app’s', async () => {
     const wire = emptyWire();
     wire.positions.hand = [
       {
         id: 'user:a',
         part: 'hand',
-        description: 'Tight fist',
+        name: 'Tight fist',
+        description: 'Every finger curled onto the palm.',
         joints: { index_mcp: { flex: 88 } },
       },
     ];
     wire.poses = [
       {
         id: 'user:b',
-        description: 'My guard',
+        name: 'My guard',
         joints: { elbow_L: { flex: 115 } },
         root: { x: 1, z: 0, lift: 0 },
       },
     ];
-    wire.moves = [{ id: 'user:c', description: 'Jab', steps: [{ pose: 'guard', duration: 0.4 }] }];
+    wire.moves = [{ id: 'user:c', name: 'Jab', steps: [{ pose: 'guard', duration: 0.4 }] }];
 
     const { store } = await start(wire);
 
@@ -55,6 +56,10 @@ describe('the saved library, through the API', () => {
       ['Tight fist'],
     );
     assert.deepEqual((store.list('hand')[0] as StoredPosition).joints, { index_mcp: { flex: 88 } });
+    assert.equal(
+      (store.list('hand')[0] as StoredPosition).description,
+      'Every finger curled onto the palm.',
+    );
     assert.deepEqual(store.poses()[0].root, { x: 1, z: 0, lift: 0 });
     assert.deepEqual(store.moves()[0].steps, [{ pose: 'guard', duration: 0.4 }]);
     assert.equal(store.apiOk(), true);
@@ -64,14 +69,15 @@ describe('the saved library, through the API', () => {
     const { store, http } = await start();
     TestBed.inject(SkeletonStore).setChannel('index_mcp_L', 'flex', 60);
 
-    store.savePosition('hand', 'L', 'Half curl');
+    store.savePosition('hand', 'L', 'Half curl', 'Fingers half closed, thumb resting.');
 
     const request = http.expectOne('/api/positions');
     assert.equal(request.request.method, 'POST');
     assert.deepEqual(request.request.body, {
       id: store.list('hand')[0].id,
-      description: 'Half curl',
+      name: 'Half curl',
       part: 'hand',
+      description: 'Fingers half closed, thumb resting.',
       joints: { index_mcp: { flex: 60 } },
     });
     request.flush({});
@@ -85,7 +91,7 @@ describe('the saved library, through the API', () => {
 
     const request = http.expectOne('/api/poses');
     assert.equal(request.request.method, 'POST');
-    assert.equal(request.request.body.description, 'My stance');
+    assert.equal(request.request.body.name, 'My stance');
     assert.deepEqual(request.request.body.joints['elbow_R'], { flex: 90 });
     assert.deepEqual(request.request.body.root, { x: 0, z: 0, lift: 0 });
     request.flush({});
@@ -103,19 +109,19 @@ describe('the saved library, through the API', () => {
     store.updateMove(move.id, 'Jab-cross', [{ pose: 'punch', duration: 0.6 }]);
     const updated = http.expectOne(`/api/moves/${encodeURIComponent(move.id)}`);
     assert.equal(updated.request.method, 'PUT');
-    assert.equal(updated.request.body.description, 'Jab-cross');
+    assert.equal(updated.request.body.name, 'Jab-cross');
     updated.flush({});
   });
 
   it('renames with a PUT on the entry, and deletes with a DELETE', async () => {
     const wire = emptyWire();
-    wire.positions.arm = [{ id: 'user:a', part: 'arm', description: 'Guard', joints: {} }];
+    wire.positions.arm = [{ id: 'user:a', part: 'arm', name: 'Guard', description: '', joints: {} }];
     const { store, http } = await start(wire);
 
     store.rename('arm', 'user:a', 'Front guard');
     const renamed = http.expectOne('/api/positions/user%3Aa');
     assert.equal(renamed.request.method, 'PUT');
-    assert.equal(renamed.request.body.description, 'Front guard');
+    assert.equal(renamed.request.body.name, 'Front guard');
     renamed.flush({});
 
     store.remove('arm', 'user:a', 'Front guard');

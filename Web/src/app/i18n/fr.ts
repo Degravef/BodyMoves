@@ -163,6 +163,11 @@ export const fr: Dict = {
     nd_constraints: 'Corps entier',
     nd_nothing: 'Rien n’a été reconnu dans cette description.',
     nd_failed: 'Impossible de découper la description : {error}',
+    pos_description_label: 'Description de la position',
+    pos_description_placeholder:
+      'ex. tous les doigts enroulés jusque sur la paume, le pouce par-dessus…',
+    pos_description_hint:
+      'Facultatif. C’est ce texte que l’IA compare pour retrouver cette position plutôt que de la régénérer.',
     nd_match: 'déjà en bibliothèque : « {name} » ({score} %)',
     nd_no_match: 'aucune position enregistrée ne correspond',
   },

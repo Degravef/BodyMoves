@@ -62,10 +62,10 @@
                 @if (description.matches.length) {
                   <ul class="nd-matches">
                     @for (match of description.matches; track match.id) {
-                      <li>
+                      <li [title]="match.description">
                         {{
                           i18n.t('nd_match', {
-                            name: match.description,
+                            name: match.name,
                             score: percent(match.similarity),
                           })
                         }}

@@ -9,7 +9,7 @@ public class Pose
 {
     public string Id { get; set; } = string.Empty;
 
-    public string Description { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
 
     /// <summary>Sided joint names mapped to channel values, e.g. <c>{ "elbow_L": { "flex": 90 } }</c>.</summary>
     public string Joints { get; set; } = "{}";

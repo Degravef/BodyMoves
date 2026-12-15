@@ -8,7 +8,7 @@ namespace Dal.Repositories;
 public class MoveRepository(BodyMovesDbContext db) : IMoveRepository
 {
     public async Task<IReadOnlyList<Move>> GetAllAsync(CancellationToken ct = default) =>
-        await db.Moves.AsNoTracking().OrderBy(m => m.Description).ToListAsync(ct);
+        await db.Moves.AsNoTracking().OrderBy(m => m.Name).ToListAsync(ct);
 
     public Task<Move?> GetAsync(string id, CancellationToken ct = default) =>
         db.Moves.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id, ct);

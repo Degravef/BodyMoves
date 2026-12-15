@@ -21,9 +21,9 @@ public class PoseConfiguration : IEntityTypeConfiguration<Pose>
                .HasMaxLength(LibraryFormat.MaxId)
                .ValueGeneratedNever();
 
-        builder.Property(p => p.Description)
-               .HasColumnName("description")
-               .HasMaxLength(LibraryFormat.MaxDescription)
+        builder.Property(p => p.Name)
+               .HasColumnName("name")
+               .HasMaxLength(LibraryFormat.MaxName)
                .IsRequired();
 
         builder.Property(p => p.Joints)

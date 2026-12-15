@@ -13,10 +13,11 @@ public class EmbeddingBackfillService(
         var pending = await repository.GetWithoutEmbeddingAsync(ct);
         if (pending.Count is 0) return 0;
 
-        // As documents, not as queries: these are the descriptions that get searched, not the
-        // text they are searched with. The client batches, so the whole library is one call here.
+        // As documents, not as queries: these are the texts that get searched, not the text they
+        // are searched with. Same composition as a write, or the two would land in different parts
+        // of the vector space. The client batches, so the whole library is one call here.
         var vectors = await embeddings.EmbedAsync(
-            [.. pending.Select(p => p.Description)],
+            [.. pending.Select(EmbeddingText.For)],
             EmbeddingKind.Document,
             ct);
 

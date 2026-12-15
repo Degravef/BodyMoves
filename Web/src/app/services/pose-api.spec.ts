@@ -7,8 +7,17 @@ import { Decomposition, PoseApi } from './pose-api';
 
 const ANSWER: Decomposition = {
   parts: [
-    { part: 'arm', side: 'right', description: 'Bras droit tendu vers l’avant.' },
-    { part: 'torso', side: null, description: 'Buste de trois quarts.' },
+    {
+      part: 'arm',
+      side: 'right',
+      description: 'Bras droit tendu vers l’avant.',
+      // A part the library already covers: the generator reuses it instead of producing one.
+      matches: [
+        { id: 'user:a', part: 'arm', name: 'garde haute', description: 'Bras levé.', similarity: 0.82 },
+      ],
+    },
+    // Empty matches is the answer that means "nothing saved resembles this".
+    { part: 'torso', side: null, description: 'Buste de trois quarts.', matches: [] },
   ],
   constraints: ['Posture gong bu.', '70 % du poids sur la jambe arrière.'],
 };

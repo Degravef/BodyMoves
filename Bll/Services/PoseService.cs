@@ -11,7 +11,7 @@ public class PoseService(IPoseRepository repository) : IPoseService
     private const string Origin = """{"x":0,"z":0,"lift":0}""";
 
     internal static PoseDto ToDto(Pose p) =>
-        new(p.Id, p.Description, Json.ToElement(p.Joints), Json.ToElement(p.Root));
+        new(p.Id, p.Name, Json.ToElement(p.Joints), Json.ToElement(p.Root));
 
     public async Task<IReadOnlyList<PoseDto>> GetAllAsync(CancellationToken ct = default) =>
         [.. (await repository.GetAllAsync(ct)).Select(ToDto)];
@@ -27,7 +27,7 @@ public class PoseService(IPoseRepository repository) : IPoseService
         var entity = new Pose
         {
             Id = id,
-            Description = dto.Description,
+            Name = dto.Name,
             Joints = Json.ToText(dto.Joints, "{}"),
             Root = Json.ToText(dto.Root, Origin),
         };
@@ -39,7 +39,7 @@ public class PoseService(IPoseRepository repository) : IPoseService
     {
         var entity = await repository.GetAsync(id, ct) ?? throw new NotFoundException("pose", id);
 
-        entity.Description = dto.Description;
+        entity.Name = dto.Name;
         entity.Joints = Json.ToText(dto.Joints, "{}");
         entity.Root = Json.ToText(dto.Root, Origin);
         await repository.UpdateAsync(entity, ct);

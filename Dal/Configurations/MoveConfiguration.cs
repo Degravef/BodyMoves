@@ -22,9 +22,9 @@ public class MoveConfiguration : IEntityTypeConfiguration<Move>
                .HasMaxLength(LibraryFormat.MaxId)
                .ValueGeneratedNever();
 
-        builder.Property(m => m.Description)
-               .HasColumnName("description")
-               .HasMaxLength(LibraryFormat.MaxDescription)
+        builder.Property(m => m.Name)
+               .HasColumnName("name")
+               .HasMaxLength(LibraryFormat.MaxName)
                .IsRequired();
 
         builder.Property(m => m.Steps)

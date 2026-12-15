@@ -19,26 +19,28 @@ import { MoveStep } from '../core/poses';
  * The saved entries of the Positions tab, in the BodyMoves API.
  *
  * The API stores each kind in its own table (`positions` carries the body part, `poses` the root
- * offset, `moves` the steps) and calls the user's text `description`; the app calls it `name`. That
- * one rename is the only difference between the wire shapes and the `Library` the app works with, so
- * the translation lives here and nowhere else.
+ * offset, `moves` the steps) and uses the same field names the app does, so the wire shapes and
+ * the `Library` the app works with differ in nothing but their types. A position also carries a
+ * `description` — prose about what the position is, which the API embeds so the pose generator can
+ * find it again; `name` stays the short label the list shows.
  */
 
 interface PositionWire {
   id: string;
   part: Part;
+  name: string;
   description: string;
   joints: Record<string, ChannelValues>;
 }
 interface PoseWire {
   id: string;
-  description: string;
+  name: string;
   joints: Record<string, ChannelValues>;
   root: RootOffset;
 }
 interface MoveWire {
   id: string;
-  description: string;
+  name: string;
   steps: MoveStep[];
 }
 interface LibraryWire {
@@ -70,7 +72,7 @@ export class LibraryApi {
 
   /** The body to send for an entry of `key` — the shape its table expects. */
   private body(key: ListKey, entry: StoredPosition | StoredPose | StoredMove) {
-    const common = { id: entry.id, description: entry.name };
+    const common = { id: entry.id, name: entry.name };
     if (key === 'move') return { ...common, steps: (entry as StoredMove).steps };
     if (key === 'pose')
       return {
@@ -78,7 +80,12 @@ export class LibraryApi {
         joints: (entry as StoredPose).joints,
         root: (entry as StoredPose).root,
       };
-    return { ...common, part: key, joints: (entry as StoredPosition).joints };
+    return {
+      ...common,
+      part: key,
+      description: (entry as StoredPosition).description ?? '',
+      joints: (entry as StoredPosition).joints,
+    };
   }
 
   /** Everything at once — what the store loads on start-up. */
@@ -89,19 +96,15 @@ export class LibraryApi {
     lib.version = wire.version;
     for (const part of PARTS)
       lib.positions[part] = (wire.positions?.[part] ?? []).map(
-        ({ id, description, joints }): StoredPosition => ({ id, name: description, joints }),
+        ({ id, name, description, joints }): StoredPosition => ({ id, name, description, joints }),
       );
-    lib.poses = (wire.poses ?? []).map(({ id, description, joints, root }): StoredPose => ({
+    lib.poses = (wire.poses ?? []).map(({ id, name, joints, root }): StoredPose => ({
       id,
-      name: description,
+      name,
       joints,
       root,
     }));
-    lib.moves = (wire.moves ?? []).map(({ id, description, steps }): StoredMove => ({
-      id,
-      name: description,
-      steps,
-    }));
+    lib.moves = (wire.moves ?? []).map(({ id, name, steps }): StoredMove => ({ id, name, steps }));
     return lib;
   }
 

@@ -28,6 +28,9 @@ export class PositionsPanel {
   protected readonly takeSide = signal<'L' | 'R'>('L');
   protected readonly name = signal('');
 
+  /** Only for a body-part position: poses and moves have no description column. */
+  protected readonly description = signal('');
+
   protected readonly segments = computed(() =>
     (['pose', 'move', ...PARTS] as ListKey[]).map((key) => ({
       key,
@@ -103,9 +106,10 @@ export class PositionsPanel {
     else {
       const part = this.bodyPart();
       if (!part) return;
-      this.library.savePosition(part, this.takeSide(), name);
+      this.library.savePosition(part, this.takeSide(), name, this.description());
     }
     this.name.set('');
+    this.description.set('');
   }
 
   /** Show a saved whole pose (smooth blend, same as the pose bar). */
@@ -132,6 +136,10 @@ export class PositionsPanel {
   protected onImport(event: Event) {
     const input = event.target as HTMLInputElement;
     void this.library.importFile(input.files?.[0]).finally(() => (input.value = ''));
+  }
+
+  protected onDescription(event: Event) {
+    this.description.set((event.target as HTMLTextAreaElement).value);
   }
 
   protected onName(event: Event) {

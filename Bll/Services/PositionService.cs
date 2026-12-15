@@ -9,7 +9,7 @@ namespace Bll.Services;
 /// <inheritdoc cref="IPositionService"/>
 ///
 /// <remarks>
-/// A write embeds the description, and fails if it cannot. That is deliberate: a position saved
+/// A write embeds the position, and fails if it cannot. That is deliberate: a position saved
 /// without an embedding is invisible to the matching step, and invisible reads there as "nothing
 /// like this exists" — so the next generation would pay a model call to re-create it. Losing the
 /// save is the cheaper failure, and the only one the user can see.
@@ -17,7 +17,7 @@ namespace Bll.Services;
 public class PositionService(IPositionRepository repository, IEmbeddingClient embeddings) : IPositionService
 {
     internal static PositionDto ToDto(Position p) =>
-        new(p.Id, p.Part, p.Description, Json.ToElement(p.Joints));
+        new(p.Id, p.Part, p.Name, p.Description, Json.ToElement(p.Joints));
 
     public async Task<IReadOnlyList<PositionDto>> GetAllAsync(string? part = null, CancellationToken ct = default) =>
         [.. (await repository.GetAllAsync(part, ct)).Select(ToDto)];
@@ -34,9 +34,10 @@ public class PositionService(IPositionRepository repository, IEmbeddingClient em
         {
             Id = id,
             Part = dto.Part,
+            Name = dto.Name,
             Description = dto.Description,
             Joints = Json.ToText(dto.Joints, "{}"),
-            Embedding = await EmbedAsync(dto.Description, ct),
+            Embedding = await EmbedAsync(EmbeddingText.For(dto.Name, dto.Description), ct),
         };
         await repository.AddAsync(entity, ct);
         return ToDto(entity);
@@ -46,12 +47,15 @@ public class PositionService(IPositionRepository repository, IEmbeddingClient em
     {
         var entity = await repository.GetAsync(id, ct) ?? throw new NotFoundException("position", id);
 
-        // Only when the text it was computed from moved — or when the row predates the column and
-        // the backfill never ran. Re-embedding an unchanged description is a call for nothing.
-        if (entity.Description != dto.Description || entity.Embedding is null)
-            entity.Embedding = await EmbedAsync(dto.Description, ct);
+        // Only when the text it was computed from moved — the name feeds it too, so a rename is
+        // a re-embedding — or when the row predates the column and the backfill never ran.
+        // Re-embedding unchanged text is a call for nothing.
+        var text = EmbeddingText.For(dto.Name, dto.Description);
+        if (text != EmbeddingText.For(entity) || entity.Embedding is null)
+            entity.Embedding = await EmbedAsync(text, ct);
 
         entity.Part = dto.Part;
+        entity.Name = dto.Name;
         entity.Description = dto.Description;
         entity.Joints = Json.ToText(dto.Joints, "{}");
         await repository.UpdateAsync(entity, ct);
@@ -64,10 +68,10 @@ public class PositionService(IPositionRepository repository, IEmbeddingClient em
     }
 
     /// <summary>
-    /// As a document: this description is one that gets searched, not one searched with. A failure
-    /// leaves as the client's <see cref="UpstreamException"/> and fails the save — see the remarks
-    /// on the class.
+    /// As a document: this text is one that gets searched, not one searched with. A failure leaves
+    /// as the client's <see cref="UpstreamException"/> and fails the save — see the remarks on the
+    /// class.
     /// </summary>
-    private async Task<float[]> EmbedAsync(string description, CancellationToken ct) =>
-        (await embeddings.EmbedAsync([description], EmbeddingKind.Document, ct))[0];
+    private async Task<float[]> EmbedAsync(string text, CancellationToken ct) =>
+        (await embeddings.EmbedAsync([text], EmbeddingKind.Document, ct))[0];
 }

@@ -13,7 +13,14 @@ public static class LibraryFormat
     public const string BuiltinPrefix = "builtin:";
 
     /// <summary>Longest display name the SPA accepts (<c>MAX_NAME</c>).</summary>
-    public const int MaxDescription = 60;
+    public const int MaxName = 60;
+
+    /// <summary>
+    /// Longest description of a position. Far longer than the name because it is prose — what the
+    /// position actually is, in words, which is the text the embedding is computed from. Same cap
+    /// as the natural-description textarea of the inspector.
+    /// </summary>
+    public const int MaxDescription = 500;
 
     /// <summary>Longest id the database stores — the SPA's own ids are well under this.</summary>
     public const int MaxId = 100;

@@ -21,10 +21,18 @@ internal static class JsonRules
             .Must(id => id is null || !id.StartsWith(LibraryFormat.BuiltinPrefix, StringComparison.Ordinal))
             .WithMessage($"'{LibraryFormat.BuiltinPrefix}' ids are reserved for the app's read-only entries.");
 
-    /// <summary>The user-facing text, required and capped like the SPA's own name field.</summary>
+    /// <summary>The label the list shows, required and capped like the SPA's own name field.</summary>
+    public static IRuleBuilderOptions<T, string> EntryName<T>(this IRuleBuilder<T, string> rule) =>
+        rule.NotEmpty().WithMessage("'name' is required.")
+            .MaximumLength(LibraryFormat.MaxName);
+
+    /// <summary>
+    /// What the position is, in words. Optional: a position saved without one is matched on its
+    /// name alone, which is worse but not broken — and the rows written before the column existed
+    /// have none.
+    /// </summary>
     public static IRuleBuilderOptions<T, string> EntryDescription<T>(this IRuleBuilder<T, string> rule) =>
-        rule.NotEmpty().WithMessage("'description' is required.")
-            .MaximumLength(LibraryFormat.MaxDescription);
+        rule.MaximumLength(LibraryFormat.MaxDescription);
 
     /// <summary><c>{ "elbow": { "flex": 115 } }</c> — an object of objects of finite numbers.</summary>
     public static IRuleBuilderOptions<T, JsonElement> JointMap<T>(this IRuleBuilder<T, JsonElement> rule) =>

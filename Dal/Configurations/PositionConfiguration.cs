@@ -30,10 +30,19 @@ public class PositionConfiguration : IEntityTypeConfiguration<Position>
                .HasMaxLength(16)
                .IsRequired();
 
+        builder.Property(p => p.Name)
+               .HasColumnName("name")
+               .HasMaxLength(LibraryFormat.MaxName)
+               .IsRequired();
+
+        // Prose, and the text the embedding is computed from. Required at the column so a row can
+        // never be nameless-in-meaning, but it defaults to empty: the rows written before this
+        // column existed have nothing to put there, and the matching falls back to the name.
         builder.Property(p => p.Description)
                .HasColumnName("description")
                .HasMaxLength(LibraryFormat.MaxDescription)
-               .IsRequired();
+               .IsRequired()
+               .HasDefaultValue(string.Empty);
 
         builder.Property(p => p.Joints)
                .HasColumnName("joints")

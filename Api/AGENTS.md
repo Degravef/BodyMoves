@@ -44,7 +44,11 @@ carrying the saved positions that already match it:
 {
   "parts": [{
     "part": "hand", "side": "right", "description": "Main droite fermée en poing.",
-    "matches": [{ "id": "user:…", "part": "hand", "description": "Poing", "similarity": 0.81 }]
+    "matches": [{
+      "id": "user:…", "part": "hand", "name": "poing serré",
+      "description": "Tous les doigts enroulés jusque sur la paume, le pouce par-dessus.",
+      "similarity": 0.81
+    }]
   }],
   "constraints": ["Posture gong bu."]
 }
@@ -76,10 +80,8 @@ the other knobs. **A failing embedding fails the whole route** rather than answe
 matches: a silent empty match is read downstream as "generate it", which pays a model call to
 re-create a position that already exists — the exact cost this step exists to avoid.
 
-`Matching:MinSimilarity` (0.7) has no right value known in advance: a stored description is what a
-user called an entry and a part description is what the decomposition wrote, so the two registers
-do not score the way two paraphrases would. Err high — a wrong reuse is a wrong pose, a miss is
-only a generation.
+`Matching:MinSimilarity` (0.7) has no right value known in advance. Err high — a wrong reuse is a
+wrong pose, a miss is only a generation.
 
 It is tuned by turning it off. Set it to 0 for a run: every part then comes back with its nearest
 neighbours and their scores, the SPA panel shows them, and the threshold is read off those
