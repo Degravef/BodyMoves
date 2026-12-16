@@ -47,8 +47,6 @@ services:
       - /src/Core/obj
       - /src/Ai/bin
       - /src/Ai/obj
-      - /src/Ai/Evals/bin
-      - /src/Ai/Evals/obj
 
   api:
     image: bodymoves-api-dev
@@ -108,8 +106,6 @@ services:
       - /src/Core/obj
       - /src/Ai/bin
       - /src/Ai/obj
-      - /src/Ai/Evals/bin
-      - /src/Ai/Evals/obj
 
   web:
     image: node:26-alpine

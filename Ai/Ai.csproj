@@ -15,12 +15,4 @@
       <ProjectReference Include="..\Core\Core.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-      <!-- Evals/ is a project of its own (the golden cases and their runner), nested here the way
-           the Python app nested evals/ inside api/. Default globbing would otherwise compile its
-           sources into this library as well. -->
-      <Compile Remove="Evals\**" />
-      <None Remove="Evals\**" />
-    </ItemGroup>
-
 </Project>

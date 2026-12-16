@@ -23,7 +23,7 @@ The saved entries of the Positions tab live in Postgres (the `db` service of `co
 - `/Bll/` — `Bll.csproj` (net10.0), services and FluentValidation validators.
 - `/Core/` — `Core.csproj` (net10.0), entities, DTOs, interfaces; no packages, no project references.
 - `/Dal/` — `Dal.csproj` (net10.0), the `DbContext`, the fluent configurations, the repositories and `Migrations/`.
-- `/Ai/` — `Ai.csproj` (net10.0 class library), the model calls: the Anthropic SDK behind `IDecomposeClient`, the Voyage embeddings behind `IEmbeddingClient`. `Ai/Evals/` is a console project beside it, the golden cases of the decomposition prompt.
+- `/Ai/` — `Ai.csproj` (net10.0 class library), the model calls: the Anthropic SDK behind `IDecomposeClient`, the Voyage embeddings behind `IEmbeddingClient`. A library and nothing else — there is no entry point on this side, `Bll` calls into it.
 - `/Web/` — holds **both** `Web.csproj` (net10.0) and an Angular 22 SPA at the same directory level. `package.json`, `angular.json` and `src/` sit next to the csproj.
 
 See [`Api/docs/adding-tiers.md`](Api/docs/adding-tiers.md) for how the tier projects were created.
@@ -37,7 +37,6 @@ dotnet build BodyMoves.slnx
 dotnet test
 dotnet run --project Api/Api.csproj
 dotnet run --project Web/Web.csproj
-dotnet run --project Ai/Evals/Evals.csproj   # the golden cases of the decomposition prompt
 dotnet format
 ```
 

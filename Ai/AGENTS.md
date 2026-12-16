@@ -16,14 +16,16 @@ Backend architecture rules: see [`Api/AGENTS.md`](../Api/AGENTS.md). This projec
 ## This project
 
 `Ai.csproj` — net10.0 class library, references `Core`, and carries the **one** package of this
-side: `Anthropic`, the official SDK. `Evals/` is a console project of its own nested inside this
-directory (see below), kept out of the library by a `<Compile Remove="Evals\**" />`.
+side: `Anthropic`, the official SDK.
+
+**A library and nothing else.** There is no entry point here, and nothing in this directory is
+launched: `Bll` calls into it, `Api/Program.cs` registers it, and that is the only way in. A
+csproj with an `OutputType` of `Exe` beside `Ai.csproj` is the thing not to add.
 
 | Folder | Holds |
 | --- | --- |
 | `Decompose/` | `DecomposeClient` — one Anthropic call, behind `IDecomposeClient`; `DecomposePrompt` — the system prompt and the schema the answer is constrained to |
 | `Voyage/` | `VoyageClient` — `POST /v1/embeddings` on ai.mongodb.com, behind `IEmbeddingClient` |
-| `Evals/` | the golden cases of the decomposition prompt, and the runner that replays them |
 
 ## The rules
 
@@ -98,7 +100,7 @@ The model is `claude-haiku-4-5` — extraction, in front of someone typing, so l
 
 A change to `DecompositionDto` is a change to `DecomposePrompt.Schema` and to
 `Web/src/app/services/pose-api.ts` in the same commit — one wire shape, three declarations, and
-the evals below only catch the half that is on this side.
+nothing that checks the three agree.
 
 ### Where the failures map
 
@@ -111,6 +113,7 @@ The SPA is the reader, so a model failure is one sentence and a status it can ac
 | any other API failure | 502 | failed to answer |
 | `stop_reason` was `max_tokens` | 502 | the description is too long; shorten it |
 | `stop_reason` was `refusal` | 502 | declined to answer this description |
+| the answer did not deserialize | 502 | answered in a shape this API cannot read |
 
 The last two are told apart on purpose: one of them is something the person typing can fix.
 
@@ -149,27 +152,14 @@ The two 401s are told apart, because they are answered differently. With no key 
 refused. Reporting a refusal to someone who never set a key sends them looking for the wrong
 thing.
 
-## `Evals/` — the golden cases
+## The prompt has no guard
 
-`Evals/` is what catches a prompt regression — nothing else does, since the answer stays
-well-formed whatever the wording says. A case in `cases.json` pins the exact set of `(part, side)`
-the answer must hold and the substrings its constraints have to mention; the runner replays them
-against the real model, so it needs credentials and costs one call per case:
+Changing a sentence of `DecomposePrompt.System` breaks nothing a compiler sees, and the answer
+stays well-formed whatever the wording says, because the schema keeps it well-formed. What a
+wording change moves is WHICH parts come back and WHAT lands in the constraints — and **nothing in
+this repository checks that**. The golden cases that used to (`Ai/api/evals/`, replayed with
+`python -m evals.run`) went with the Python app; they are in git history if they are ever wanted
+back.
 
-```bash
-dotnet run --project Ai/Evals/Evals.csproj               # every case
-dotnet run --project Ai/Evals/Evals.csproj -- weight bu  # only the cases whose name contains "weight" or "bu"
-```
-
-`Evals.csproj` carries the **same** `UserSecretsId` as `Api.csproj`, so the key set once with
-`dotnet user-secrets set "Ai:ApiKey" … --project Api/Api.csproj` serves both; `Ai__Model=…` and the
-other `Ai__*` variables override it here exactly as they do for the API. With nothing configured,
-the SDK falls back on `ANTHROPIC_API_KEY` or an `ant auth login` profile on its own.
-
-It exits non-zero as soon as one case fails, which is what makes it usable from a script, and it
-reports *everything* wrong with an answer rather than the first thing — one run, the whole verdict.
-A failed call prints the SDK's own message next to the sentence: that sentence is written for
-someone using the SPA, and what a red run needs is the reason.
-
-Edit `DecomposePrompt.System` and the cases run red before the SPA does. Add the case with the
-change, not after it.
+So a prompt edit is verified by hand, against the SPA. Say so in the commit message rather than
+assuming the next reader knows.

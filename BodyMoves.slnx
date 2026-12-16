@@ -5,7 +5,6 @@
     <File Path=".gitignore" />
   </Folder>
   <Project Path="Ai/Ai.csproj" />
-  <Project Path="Ai/Evals/Evals.csproj" />
   <Project Path="Api/Api.csproj" />
   <Project Path="Bll/Bll.csproj" />
   <Project Path="Core/Core.csproj" />

@@ -61,16 +61,20 @@ builder.Services.AddSingleton(_ =>
 {
     var key = builder.Configuration["Ai:ApiKey"];
 
-    return new AnthropicClient
-    {
-        // A model call is slow, but the SDK's ten-minute default would hold a browser request open
-        // far longer than it is worth.
-        Timeout = TimeSpan.FromSeconds(decompose.TimeoutSeconds),
+    // Timeout is PER ATTEMPT, so the number of attempts is pinned here too: at the SDK's default
+    // of two retries a 60 s timeout is a three-minute wait with a browser on the other end. One
+    // retry covers the blip that a retry is for, and the ceiling stays twice what is configured.
+    var timeout = TimeSpan.FromSeconds(decompose.TimeoutSeconds);
+    const int retries = 1;
 
-        // null, not string.Empty: the setter is init-only, so the choice is made here, and an
-        // empty key is sent as a key and comes back a 401.
-        ApiKey = string.IsNullOrWhiteSpace(key) ? null : key,
-    };
+    // Two constructions rather than one with a conditional value, and that is not a style choice:
+    // the SDK documents assigning null to ApiKey as CLEARING the credential — "that variable isn't
+    // read, and neither are profiles". Leaving the property alone is what makes it resolve
+    // ANTHROPIC_API_KEY or an `ant auth login` profile, and an empty string would be sent as a key
+    // and come back a 401. So the configured and unconfigured cases are two different objects.
+    return string.IsNullOrWhiteSpace(key)
+        ? new AnthropicClient { Timeout = timeout, MaxRetries = retries }
+        : new AnthropicClient { Timeout = timeout, MaxRetries = retries, ApiKey = key };
 });
 
 builder.Services.AddScoped<IDecomposeClient, DecomposeClient>();

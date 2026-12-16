@@ -41,19 +41,7 @@ public class DecomposeClient(AnthropicClient claude, DecomposeOptions options) :
         CancellationToken ct = default)
     {
         var message = await CreateAsync(description, language, ct);
-
-        // Asked before the text is read, not after it fails to parse: a call that ran out of
-        // tokens comes back as half an object, and "this API cannot read that shape" would send
-        // the reader looking for a bug instead of at a description they can shorten.
-        var unusable = UnusableBecause(message.StopReason);
-        if (unusable is not null)
-            throw new UpstreamException(Service, UpstreamException.Failed, unusable);
-
-        var json = TextOf(message)
-                   ?? throw new UpstreamException(
-                       Service,
-                       UpstreamException.Failed,
-                       "The pose service answered nothing usable.");
+        var json = AnswerOf(message);
 
         return Read(json)
                ?? throw new UpstreamException(
@@ -129,15 +117,47 @@ public class DecomposeClient(AnthropicClient claude, DecomposeOptions options) :
         }
     }
 
-    /// <summary>The answer's one text block, or <c>null</c> when the call came back without one.</summary>
-    private static string? TextOf(Message message)
+    /// <summary>
+    /// The JSON the model answered, read out of the message's one text block.
+    ///
+    /// Everything here is inside the <c>try</c> on purpose: reading a <see cref="Message"/> is
+    /// where the SDK validates it, lazily and property by property, so a malformed answer throws
+    /// on the property access and not on the call that fetched it. And it throws an
+    /// <c>AnthropicInvalidDataException</c>, which sits under <c>AnthropicException</c> rather
+    /// than under <c>AnthropicApiException</c> — uncaught it would sail past
+    /// <c>DomainExceptionHandler</c> and reach the SPA as a bare 500 with no sentence in it.
+    /// </summary>
+    private static string AnswerOf(Message message)
     {
-        var text = string.Concat(message.Content
-                                        .Select(block => block.Value)
-                                        .OfType<TextBlock>()
-                                        .Select(block => block.Text));
+        try
+        {
+            // Asked before the text is read, not after it fails to parse: a call that ran out of
+            // tokens comes back as half an object, and "this API cannot read that shape" would
+            // send the reader looking for a bug instead of at a description they can shorten.
+            var unusable = UnusableBecause(message.StopReason);
+            if (unusable is not null)
+                throw new UpstreamException(Service, UpstreamException.Failed, unusable);
 
-        return string.IsNullOrWhiteSpace(text) ? null : text;
+            var text = string.Concat(message.Content
+                                            .Select(block => block.Value)
+                                            .OfType<TextBlock>()
+                                            .Select(block => block.Text));
+
+            return string.IsNullOrWhiteSpace(text)
+                ? throw new UpstreamException(
+                    Service,
+                    UpstreamException.Failed,
+                    "The pose service answered nothing usable.")
+                : text;
+        }
+        catch (AnthropicException e)
+        {
+            throw new UpstreamException(
+                Service,
+                UpstreamException.Failed,
+                "The pose service answered in a shape this API cannot read.",
+                e);
+        }
     }
 
     private static DecompositionDto? Read(string json)

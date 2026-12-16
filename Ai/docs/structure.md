@@ -18,15 +18,13 @@ Ai/
     DecomposePrompt.cs # the system prompt, and the schema the answer is constrained to
   Voyage/
     VoyageClient.cs    # the embeddings, over HTTP — the one outside service that is not a model
-  Evals/               # a console project of its own: the golden cases and their runner
-    Evals.csproj
-    Program.cs
-    cases.json
 ```
 
 A feature is **two files in a folder of its own**, not a project: a client that implements the
 `Core` interface, and the prompt and schema it calls with. The next one adds a `Generate/` next to
-`Decompose/`. A new csproj beside `Ai.csproj` is the mistake this file exists to prevent.
+`Decompose/`. A new csproj beside `Ai.csproj` is the mistake this file exists to prevent — and in
+particular an executable one: there is no entry point on this side, and nothing here is launched.
+`Bll` calls in, and that is the whole interface to this project.
 
 The DTOs are not here. They are in `Core/Dtos/`, because `Bll` reads them and `Web` mirrors them —
 this project answers with a `Core` type and defines none of its own on the wire.
@@ -79,18 +77,13 @@ Failures map to HTTP in the client, not in the caller: rate limited → 429, unr
 out → 504, refused or unusable → 502. The reader is a SPA, so the detail is a sentence, not a
 stack. `Bll` does not know what a status code is; it lets the `UpstreamException` travel.
 
-## Prompts and evals
+## Prompts
 
 A system prompt lives next to the client that is its only caller. Once there are two they move to
 one file each, loaded at start-up — a prompt is content, and a wording change buried in a client is
 a change nobody reviews.
 
-Prompt changes have no unit test that catches a regression: the schema keeps the answer
-well-formed whatever the wording says. What catches one is a set of golden cases — an input in, the
-answer it should come back as — replayed against the model and compared. That harness is `Evals/`,
-and it belongs here before the prompts start being tuned, not after.
-
-`Evals/` is nested inside this directory rather than placed beside it, so everything about the
-model calls stays under one folder. The price is one line in `Ai.csproj`
-(`<Compile Remove="Evals\**" />`): default globbing would otherwise compile the runner into the
-library.
+A prompt change has no automated guard: the schema keeps the answer well-formed whatever the
+wording says, so a compiler and a type checker both stay silent while the answer quietly changes
+shape. The golden cases that used to catch that lived in the Python app and went with it. Until
+something replaces them, a prompt edit is checked by hand against the SPA.

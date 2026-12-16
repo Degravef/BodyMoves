@@ -18,9 +18,10 @@ namespace Ai.Decompose;
 internal static class DecomposePrompt
 {
     /// <summary>
-    /// What the model is asked to do. Changing a sentence here breaks nothing a compiler sees —
-    /// what catches a regression is <c>Ai/Evals/</c>, and a case is added with the change, not
-    /// after it.
+    /// What the model is asked to do. Changing a sentence here breaks nothing a compiler sees,
+    /// and nothing in this repository catches the regression either: the schema keeps the answer
+    /// well-formed whatever the wording says, so what moves is WHICH parts come back. Check a
+    /// prompt edit by hand, against the SPA, and say so in the commit message.
     ///
     /// Concatenated rather than written as a raw string literal, on purpose: a paragraph of this
     /// prompt is ONE line, and the breaks below are the file's margin, not the prompt's. A raw
