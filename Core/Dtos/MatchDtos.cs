@@ -49,7 +49,7 @@ public record MatchedPartsDto(IReadOnlyList<PartMatchesDto> Parts, ComposedPoseD
 /// A decomposition whose parts have been looked up in the library — the answer of
 /// <c>POST /api/decompose</c>.
 ///
-/// This is not what the Python app returns: it answers <see cref="DecompositionDto"/>, and the
+/// This is not what the decomposition answers: that is a <see cref="DecompositionDto"/>, and the
 /// matching is added on this side, where the database is. The two shapes are kept apart so that
 /// neither has a field the tier that produces it knows nothing about.
 /// </summary>

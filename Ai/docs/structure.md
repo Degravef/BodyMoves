@@ -1,90 +1,96 @@
-# The Python app — layout
+# `Ai/` — layout
 
-There is **one** Python app under `Ai/`: one package, one `main.py`, one `uvicorn`, one port. Every
-route and every piece of logic lives inside it. `decompose` is not the app — it is the first feature
-of it, and the ones that follow (a part description to joint angles, then the rest of the pipeline)
-are routes in the same app, not neighbours of it.
+There is **one** project for the model calls, and every feature that makes one lives inside it.
+The decomposition is not the project — it is the first feature of it, and the ones that follow (a
+part description to joint angles, then the rest of the pipeline) are classes next to it, not
+projects beside it.
 
-Nothing here is in `BodyMoves.slnx`; `dotnet build` does not see it. One `requirements.txt`, one
-virtualenv, for the whole app.
-
-> "Service" in this file never means a deployable. A second process would be a deliberate decision —
-> separate scaling, or dependencies too heavy to share — and nothing planned calls for one.
+> "Service" in this file never means a deployable. A second process would be a deliberate decision
+> — separate scaling, or a dependency too heavy to share — and nothing planned calls for one.
 
 ## The layout
 
 ```
-api/
-  app/
-    main.py              # the app factory and the wiring — nothing else
-    routers/             # one module per route, each an APIRouter, mounted in main.py
-      decompose.py
-    schemas/             # the Pydantic request and response models
-      decompose.py
-    services/            # the logic — the `Bll/` counterpart: modules of functions, no class per interface
-      decompose.py
-    core/config.py       # pydantic-settings, so model names and token caps stop being literals
-    llm/                 # the Anthropic client and the prompts
-  evals/                 # the golden cases and the runner — this app's test project
-  requirements.txt
-  .env                   # the credential — git-ignored, one for the app
-  .env.example           # its committed template
+Ai/
+  Ai.csproj            # net10.0 class library → Core, + the Anthropic package
+  Decompose/
+    DecomposeClient.cs # the call, and the only place a model failure becomes a status
+    DecomposePrompt.cs # the system prompt, and the schema the answer is constrained to
+  Voyage/
+    VoyageClient.cs    # the embeddings, over HTTP — the one outside service that is not a model
+  Evals/               # a console project of its own: the golden cases and their runner
+    Evals.csproj
+    Program.cs
+    cases.json
 ```
 
-Configuration has one home, `core/config.py`: the typed settings, and the `load_env()` that puts
-`.env` into the process environment. An entry point calls `load_env()` first thing; nothing else
-reads the environment, and no module reaches for `os.environ` on its own.
+A feature is **two files in a folder of its own**, not a project: a client that implements the
+`Core` interface, and the prompt and schema it calls with. The next one adds a `Generate/` next to
+`Decompose/`. A new csproj beside `Ai.csproj` is the mistake this file exists to prevent.
+
+The DTOs are not here. They are in `Core/Dtos/`, because `Bll` reads them and `Web` mirrors them —
+this project answers with a `Core` type and defines none of its own on the wire.
 
 Read against the backend you already know:
 
 | Here | `Api/` and its tiers |
 | --- | --- |
-| `app/main.py` | `Program.cs` — the only thing that is launched |
-| `routers/` | `Controllers/` |
-| `schemas/` | the DTOs of `Core/` |
-| `services/` | `Bll/` |
+| `Api/Program.cs` | the only thing that is launched; it builds the client and binds the options |
+| `Decompose/DecomposeClient.cs` | a repository of `Dal/` — one implementation of one `Core` interface |
+| `Decompose/DecomposePrompt.cs` | an `IEntityTypeConfiguration<T>`: the mapping, kept beside what it maps |
+| `Core/Dtos/` | unchanged — the shapes are shared, so they stay in `Core` |
 
-N modules in `services/` are N imports, not N processes — the same way N classes in `Bll/` are not
-N executables.
-
-`api/` is a placeholder name; rename it if a better one turns up, but keep it one directory.
+N clients in this project are N registrations, not N processes — the same way N classes in `Bll`
+are not N executables.
 
 ## How it got here
 
-`Ai/decompose/main.py` was a one-route prototype holding the schemas, the prompt, the logic and the
-wiring side by side — the right shape while there was one route, and the wrong root for a second
-one. It has been split along the table above into `api/app/`, and `Ai/decompose/` is gone.
+This was a FastAPI app under `Ai/api/`, reached over HTTP on port 5300 through a tier called
+`Integration/`: `DecomposeController → DecomposeService (Bll) → DecomposeClient (Integration) →
+POST /v0/decompose → the model`. Two codebases, two languages and two declarations of one wire
+shape, for one model call.
 
-So a feature is three files and not a directory: the next one adds a `routers/`, a `schemas/` and a
-`services/` module next to the `decompose` ones. A new directory beside `api/` is the mistake this
-file exists to prevent.
+It is now one call in one process. `Integration/` is gone — its only other inhabitant, the Voyage
+client, moved here, which is why an HTTP client still lives in a project named after models. The
+hop's error translation collapsed with it: what used to be a Python route mapping SDK exceptions
+to status codes, and then a C# client mapping those status codes to an `UpstreamException`, is one
+table in `DecomposeClient`.
 
-The run command moves with the files — `uvicorn app.main:app` from `Ai/api/`. It is written down in
-`Ai/AGENTS.md` and in `app/main.py`'s docstring; both change in the same commit as a move.
+What did **not** change: the prompt, the shape the answer is constrained to, the golden cases, and
+the fact that `Bll` sees a `Core` interface and nothing else.
 
 ## What holds at either size
 
-Injection is `Depends()` plus whatever the `lifespan` put on `app.state`. There is no container to
-register with and no interface per module: the one-client-per-process rule is the `lifespan`'s job,
-not a singleton's.
+Injection is the DI container of `Api/Program.cs`. There is no second composition root: a client
+here takes its collaborators in its constructor and is registered there, next to the repositories.
 
-Validation is `Field` and `field_validator` on the request model — the counterpart of the `Api/`
-`ValidationFilter`, except it runs during binding, so a route is never entered with an invalid body.
+The one-client-per-process rule is the container's job — `AnthropicClient` is a singleton, the way
+an `HttpClient` is pooled by `AddHttpClient`. A class here never news one up.
 
-A model answer is constrained, never parsed: a Pydantic model goes to `messages.parse(output_format=…)`
-and the route returns what comes back. Reading a shape out of prose is not an option here.
+Validation happens before this project is reached: `Bll/Validators/` runs behind the API's
+`ValidationFilter`, so a client is never entered with an empty description. A client re-checks
+nothing a validator already promised.
 
-Failures from the model map to HTTP in the route, not in the logic: rate limit → 429, refused or
-unusable → 502, timeout or unreachable → 504. The caller is a SPA, so the detail is a sentence, not
-a stack. A `services/` function returns `None` or raises; it does not know what an HTTP status is.
+A model answer is constrained, never parsed: a JSON Schema goes to `output_config.format` and the
+answer is deserialized straight into the `Core` DTO. Reading a shape out of prose is not an option
+here.
+
+Failures map to HTTP in the client, not in the caller: rate limited → 429, unreachable or timed
+out → 504, refused or unusable → 502. The reader is a SPA, so the detail is a sentence, not a
+stack. `Bll` does not know what a status code is; it lets the `UpstreamException` travel.
 
 ## Prompts and evals
 
-A system prompt lives next to its route while it is the only one. Once there are two they move to
-`llm/prompts.py`, or to one file each loaded at start-up — a prompt is content, and a wording change
-buried in a route is a change nobody reviews.
+A system prompt lives next to the client that is its only caller. Once there are two they move to
+one file each, loaded at start-up — a prompt is content, and a wording change buried in a client is
+a change nobody reviews.
 
-Prompt changes have no unit test that catches a regression. What catches one is a set of golden
-cases — an input in, the answer it should come back as — replayed against the model and compared.
-That harness is this app's test project; it belongs here before the prompts start being tuned, not
-after.
+Prompt changes have no unit test that catches a regression: the schema keeps the answer
+well-formed whatever the wording says. What catches one is a set of golden cases — an input in, the
+answer it should come back as — replayed against the model and compared. That harness is `Evals/`,
+and it belongs here before the prompts start being tuned, not after.
+
+`Evals/` is nested inside this directory rather than placed beside it, so everything about the
+model calls stays under one folder. The price is one line in `Ai.csproj`
+(`<Compile Remove="Evals\**" />`): default globbing would otherwise compile the runner into the
+library.

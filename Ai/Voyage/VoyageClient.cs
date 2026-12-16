@@ -5,7 +5,7 @@ using Core.Constants;
 using Core.Exceptions;
 using Core.Interfaces;
 
-namespace Integration.Voyage;
+namespace Ai.Voyage;
 
 /// <summary>
 /// <c>POST https://ai.mongodb.com/v1/embeddings</c>, behind <see cref="IEmbeddingClient"/> — the
@@ -14,8 +14,8 @@ namespace Integration.Voyage;
 ///
 /// The base address, the timeout and the <c>Authorization</c> header come from the typed client
 /// registered in <c>Api/Program.cs</c> — the key never appears in this project, the same way the
-/// Python app's URL does not. What is here is the wire: the body, the answer, and every way the
-/// call can fail turned into one <see cref="UpstreamException"/>.
+/// decomposition's model name does not. What is here is the wire: the body, the answer, and every
+/// way the call can fail turned into one <see cref="UpstreamException"/>.
 ///
 /// Two things this client refuses to let through quietly, because both would read downstream as
 /// "the library holds nothing like this" and send the generator off to re-create a position that

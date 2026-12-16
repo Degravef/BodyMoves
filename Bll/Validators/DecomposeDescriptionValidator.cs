@@ -5,13 +5,19 @@ using FluentValidation;
 namespace Bll.Validators;
 
 /// <summary>
-/// The description on its way to the decomposition. The limits mirror the Python app's
-/// <c>DecomposeRequest</c>: this API is the front door now, so a body it lets through must be one
-/// the other side accepts — a 422 from there would reach the user as a 502.
+/// The description on its way to the decomposition.
+///
+/// This is the only thing between a textarea and a model call, so the limits are not a formality:
+/// a blank description gives the model nothing to split, and the cap is what keeps one pathological
+/// paste from being paid for. They used to mirror a Pydantic model on the other side of an HTTP
+/// hop; the hop is gone and the rules stayed, because they were never about the hop.
 /// </summary>
 public class DecomposeDescriptionValidator : AbstractValidator<DecomposeDescriptionDto>
 {
-    /// <summary>Same cap as <c>description: str = Field(min_length=1, max_length=4000)</c>.</summary>
+    /// <summary>
+    /// Well under what the model could read — the point is not the context window, it is that a
+    /// description longer than this is not a pose being described.
+    /// </summary>
     public const int MaxDescription = 4000;
 
     public DecomposeDescriptionValidator()

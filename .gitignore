@@ -337,7 +337,7 @@ paket-files/
 __pycache__/
 *.pyc
 
-# Virtualenv of the Python app in Ai/api
+# Virtualenv — nothing in the solution needs one since Ai/ became C#, but an ad-hoc script might.
 .venv/
 
 # Cake - Uncomment if you are using it

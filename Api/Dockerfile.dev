@@ -8,14 +8,14 @@ COPY ["Api/Api.csproj", "Api/"]
 COPY ["Bll/Bll.csproj", "Bll/"]
 COPY ["Dal/Dal.csproj", "Dal/"]
 COPY ["Core/Core.csproj", "Core/"]
-COPY ["Integration/Integration.csproj", "Integration/"]
+COPY ["Ai/Ai.csproj", "Ai/"]
 RUN dotnet restore "Api/Api.csproj"
 
 COPY Api/ Api/
 COPY Bll/ Bll/
 COPY Dal/ Dal/
 COPY Core/ Core/
-COPY Integration/ Integration/
+COPY Ai/ Ai/
 
 # The compose "migrate" service shells out to this; the api service ignores it.
 # Pinned to the Microsoft.EntityFrameworkCore.Design version in Api.csproj — keep the two in step.

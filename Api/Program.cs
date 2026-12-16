@@ -8,8 +8,9 @@ using Dal;
 using Dal.Repositories;
 using FluentValidation;
 using Core.Options;
-using Integration.Ai;
-using Integration.Voyage;
+using Ai.Decompose;
+using Ai.Voyage;
+using Anthropic;
 using Microsoft.EntityFrameworkCore;
 using System.Net.Http.Headers;
 
@@ -42,18 +43,39 @@ builder.Services.AddValidatorsFromAssemblyContaining<SavePositionValidator>();
 builder.Services.AddSingleton(
     builder.Configuration.GetSection("Matching").Get<MatchingOptions>() ?? new MatchingOptions());
 
-// ---- Integration: the Python app of Ai/ (see Ai/AGENTS.md), the only thing reached over HTTP.
-// "Ai:BaseUrl" is where it answers; compose overrides it with Ai__BaseUrl so the container finds
-// it as "ai" rather than localhost. The timeout is the one that matters — a model call is slow,
-// and HttpClient's 100 s default would hold a browser request open far longer than it is worth.
-builder.Services.AddHttpClient<IDecomposeClient, DecomposeClient>(client =>
+// ---- Ai: the decomposition call (see Ai/AGENTS.md). One AnthropicClient per process, the way
+// the Python app opened one per lifespan: it pools its connections and resolves its credentials
+// once, at start-up, so a bad environment fails here rather than on the first request.
+//
+// The key is NOT read out of configuration unless "Ai:ApiKey" is set: left alone, the SDK resolves
+// ANTHROPIC_API_KEY — or an `ant auth login` profile — itself, which is what keeps a machine with
+// no key configured at all working. Setting it to an empty string would send an empty key and get
+// a 401, so the branch below is not a formality.
+//
+// The model, the token cap and the timeout are handed to Ai as a plain record — Core carries no
+// configuration package, so no tier below this one reads settings.
+var decompose = builder.Configuration.GetSection("Ai").Get<DecomposeOptions>() ?? new DecomposeOptions();
+builder.Services.AddSingleton(decompose);
+
+builder.Services.AddSingleton(_ =>
 {
-    var baseUrl = builder.Configuration["Ai:BaseUrl"] ?? "http://localhost:5300";
-    client.BaseAddress = new Uri($"{baseUrl.TrimEnd('/')}/");
-    client.Timeout = TimeSpan.FromSeconds(builder.Configuration.GetValue("Ai:TimeoutSeconds", 60));
+    var key = builder.Configuration["Ai:ApiKey"];
+
+    return new AnthropicClient
+    {
+        // A model call is slow, but the SDK's ten-minute default would hold a browser request open
+        // far longer than it is worth.
+        Timeout = TimeSpan.FromSeconds(decompose.TimeoutSeconds),
+
+        // null, not string.Empty: the setter is init-only, so the choice is made here, and an
+        // empty key is sent as a key and comes back a 401.
+        ApiKey = string.IsNullOrWhiteSpace(key) ? null : key,
+    };
 });
 
-// ---- Integration: Voyage, for the embeddings the matching step searches with.
+builder.Services.AddScoped<IDecomposeClient, DecomposeClient>();
+
+// ---- Ai: Voyage, for the embeddings the matching step searches with.
 // The key is NOT in appsettings.json — it comes from user-secrets in development or from
 // Voyage__ApiKey in the environment, like any other credential. The model is configurable but
 // must answer in Embeddings.Dimensions: the width is baked into the vector column, and the client

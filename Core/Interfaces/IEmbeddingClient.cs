@@ -3,8 +3,8 @@ using Core.Constants;
 namespace Core.Interfaces;
 
 /// <summary>
-/// The embedding service, seen from the backend. Implemented in <c>Integration</c>, which is the
-/// only tier that knows it is Voyage and that it is reached over HTTP.
+/// The embedding service, seen from the backend. Implemented in <c>Ai</c>, which is the only
+/// project that knows it is Voyage and that it is reached over HTTP.
 ///
 /// Batch-shaped on purpose: a decomposition yields a handful of part descriptions at once, and one
 /// call for all of them is one round-trip instead of five. The answer is in the order asked.

@@ -1,7 +1,7 @@
 namespace Core.Exceptions;
 
 /// <summary>
-/// A service outside the solution failed — raised by <c>Integration</c>, turned into a status code
+/// A service outside the solution failed — raised by <c>Ai</c>, turned into a status code
 /// by the API's exception handler like the other domain exceptions, never caught per action.
 ///
 /// <see cref="Status"/> is what the caller should be told, not what came back: the upstream answer

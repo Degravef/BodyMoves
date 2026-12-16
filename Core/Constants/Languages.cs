@@ -3,8 +3,8 @@ namespace Core.Constants;
 /// <summary>
 /// The languages a decomposition can be asked to answer in.
 ///
-/// Bare two-letter codes — the same set as <c>Language</c> in the Python app's
-/// <c>schemas/decompose.py</c>. The SPA's own codes carry a region (<c>fr-BE</c>, <c>nl-BE</c>),
+/// Bare two-letter codes — what the decomposition prompt is told to answer in. The SPA's own
+/// codes carry a region (<c>fr-BE</c>, <c>nl-BE</c>),
 /// so it sends the part before the dash; this is the wire format, not a locale.
 /// </summary>
 public static class Languages

@@ -8,7 +8,7 @@ namespace Core.Interfaces;
 /// Implemented in <c>Bll</c>.
 ///
 /// The answer is a <see cref="MatchedDecompositionDto"/> and not the
-/// <see cref="DecompositionDto"/> the Python app returns: the matching is added on this side,
+/// <see cref="DecompositionDto"/> the decomposition answers: the matching is added on this side,
 /// where the database is.
 /// </summary>
 public interface IDecomposeService

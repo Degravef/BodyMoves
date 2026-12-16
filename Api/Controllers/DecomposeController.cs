@@ -9,8 +9,8 @@ namespace Api.Controllers;
 /// natural-description form, split into what each body part does and what holds for the whole
 /// body — and then, for each part, what the saved library already holds that looks like it.
 ///
-/// The splitting happens in the Python app of <c>Ai/</c> and the matching here, where the database
-/// is; this API is the front door for both, so the SPA talks to one host and no credential leaves
+/// The splitting is a model call made in <c>Ai/</c> and the matching happens here, where the
+/// database is; both are in this process, so the SPA talks to one host and no credential leaves
 /// the backend. The steps that follow — generating the parts the library is missing, recomposing,
 /// checking the joint and gravity constraints — will grow behind this same route.
 /// </summary>

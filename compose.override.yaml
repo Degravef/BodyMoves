@@ -36,7 +36,7 @@ services:
       - ./Bll:/src/Bll
       - ./Dal:/src/Dal
       - ./Core:/src/Core
-      - ./Integration:/src/Integration
+      - ./Ai:/src/Ai
       - /src/Api/bin
       - /src/Api/obj
       - /src/Bll/bin
@@ -45,8 +45,10 @@ services:
       - /src/Dal/obj
       - /src/Core/bin
       - /src/Core/obj
-      - /src/Integration/bin
-      - /src/Integration/obj
+      - /src/Ai/bin
+      - /src/Ai/obj
+      - /src/Ai/Evals/bin
+      - /src/Ai/Evals/obj
 
   api:
     image: bodymoves-api-dev
@@ -59,11 +61,12 @@ services:
       # Bind mounts on Docker Desktop do not forward inotify reliably; poll instead.
       DOTNET_USE_POLLING_FILE_WATCHER: "true"
       DOTNET_WATCH_RESTART_ON_RUDE_EDIT: "true"
-      # The Python app of Ai/ is not a compose service: it needs Anthropic credentials, and it is
-      # run by hand (`uvicorn app.main:app --reload --port 5300` from Ai/api/). From inside the
-      # container the host answers to host.docker.internal, not to localhost. POST /api/decompose
-      # answers 504 while nothing listens there; the rest of the API does not care.
-      Ai__BaseUrl: "http://host.docker.internal:5300"
+      # Anthropic, for the decomposition call that used to be a Python app on port 5300. Compose
+      # substitutes this from ANTHROPIC_API_KEY in the repository-root .env (git-ignored, see
+      # .env.example). Empty, POST /api/decompose answers 502 "refused this API's credentials" —
+      # the SDK resolves no `ant auth login` profile from inside a container, so the key is the
+      # only way in. Nothing else in the stack depends on it.
+      Ai__ApiKey: "${ANTHROPIC_API_KEY:-}"
       # Voyage, for the embeddings the matching step searches with. Compose substitutes this from
       # VOYAGE_API_KEY in the repository-root .env (git-ignored, see .env.example); empty, the
       # route answers 502 "refused this API's credentials" rather than quietly finding no match.
@@ -92,7 +95,7 @@ services:
       - ./Bll:/src/Bll
       - ./Dal:/src/Dal
       - ./Core:/src/Core
-      - ./Integration:/src/Integration
+      - ./Ai:/src/Ai
       # The host's bin/obj are macOS build output; anonymous volumes keep them out of the
       # container's and let each keep its own.
       - /src/Api/bin
@@ -103,8 +106,10 @@ services:
       - /src/Dal/obj
       - /src/Core/bin
       - /src/Core/obj
-      - /src/Integration/bin
-      - /src/Integration/obj
+      - /src/Ai/bin
+      - /src/Ai/obj
+      - /src/Ai/Evals/bin
+      - /src/Ai/Evals/obj
 
   web:
     image: node:26-alpine

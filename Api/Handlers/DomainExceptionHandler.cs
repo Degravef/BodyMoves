@@ -21,7 +21,7 @@ public class DomainExceptionHandler : IExceptionHandler
             ConflictException => (StatusCodes.Status409Conflict, "Already exists"),
             ReadOnlyEntryException => (ReadOnlyEntryException.Status, "Ships with the app"),
             // An outside service carries its own status: it decided what the caller should do next
-            // (429 means retry, 504 means it never answered), and only Integration could read that.
+            // (429 means retry, 504 means it never answered), and only Ai could read that.
             UpstreamException upstream => (upstream.Status, upstream.Service),
             _ => (0, string.Empty),
         };

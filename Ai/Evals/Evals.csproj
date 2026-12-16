@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>Ai.Evals</RootNamespace>
+        <AssemblyName>Evals</AssemblyName>
+        <!-- The SAME store as Api.csproj, on purpose: there is one Anthropic key per machine, and
+             the runner is the other entry point of the same code. Keep the two ids in step. -->
+        <UserSecretsId>39ab0253-7dfc-4fd8-bd70-2718ba35ebdd</UserSecretsId>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- The cases are read at run time, next to the assembly. -->
+        <None Update="cases.json" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Ai.csproj" />
+        <ProjectReference Include="..\..\Core\Core.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="11.0.1" />
+      <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.1" />
+      <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="11.0.1" />
+    </ItemGroup>
+
+</Project>

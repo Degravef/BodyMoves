@@ -4,8 +4,9 @@ namespace Core.Constants;
 /// Which side of the body a part description is about.
 ///
 /// <c>null</c> rather than a third value for the centre line: the torso has no side, and neither
-/// has a description that never says one. These are the wire values of the Python app's
-/// <c>Side</c>; the SPA maps them onto its own <c>'L' | 'R'</c> when it applies a position.
+/// has a description that never says one. These are the wire values the decomposition schema
+/// constrains <c>side</c> to; the SPA maps them onto its own <c>'L' | 'R'</c> when it applies a
+/// position.
 /// </summary>
 public static class Sides
 {

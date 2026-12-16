@@ -27,7 +27,7 @@
       <ProjectReference Include="..\Bll\Bll.csproj" />
       <ProjectReference Include="..\Dal\Dal.csproj" />
       <ProjectReference Include="..\Core\Core.csproj" />
-      <ProjectReference Include="..\Integration\Integration.csproj" />
+      <ProjectReference Include="..\Ai\Ai.csproj" />
     </ItemGroup>
 
 </Project>

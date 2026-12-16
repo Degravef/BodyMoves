@@ -2,15 +2,15 @@
 
 The backend is a **3-tier + Core** solution: `Api → Bll → Dal → Core`, one-way, with `Core` depending on nothing at all. The rules are split one file per topic below — all of them apply to any backend change.
 
-- @docs/tiers.md — the four projects of the chain, `Integration/` beside them, and the one-way dependency direction
+- @docs/tiers.md — the four projects of the chain, `Ai/` beside them, and the one-way dependency direction
 - @docs/auth.md — ASP.NET Core Identity, and where `ApplicationUser` lives
 - @docs/adding-tiers.md — how the tier projects were created and where their rules now live
 
 Each tier's own rules live next to it: [`Core/AGENTS.md`](../Core/AGENTS.md) (no packages, ever),
 [`Dal/AGENTS.md`](../Dal/AGENTS.md) (EF Core, fluent mapping, migrations) and
 [`Bll/AGENTS.md`](../Bll/AGENTS.md) (FluentValidation, thin controllers).
-[`Integration/AGENTS.md`](../Integration/AGENTS.md) covers the one project beside the chain: the
-HTTP clients of the services that are not ours.
+[`Ai/AGENTS.md`](../Ai/AGENTS.md) covers the one project beside the chain: the model calls, and
+the services that are not ours.
 
 ## This project
 
@@ -80,16 +80,17 @@ Two chains, both from `DecomposeService`:
 
 | Step | Chain |
 | --- | --- |
-| split | `IDecomposeService` → `IDecomposeClient` (`Integration/Ai/DecomposeClient`) → `POST /v0/decompose` |
-| match | `IPositionMatchService` → `IEmbeddingClient` (`Integration/Voyage/VoyageClient`) for one batched call, then `IPositionRepository.FindNearestAsync` per part |
+| split | `IDecomposeService` → `IDecomposeClient` (`Ai/Decompose/DecomposeClient`) → one Anthropic call |
+| match | `IPositionMatchService` → `IEmbeddingClient` (`Ai/Voyage/VoyageClient`) for one batched call, then `IPositionRepository.FindNearestAsync` per part |
 
 The SPA never calls either outside service directly, so it talks to one host and no credential
 leaves the backend.
 
-`Ai:BaseUrl` (`http://localhost:5300` by default) and `Ai:TimeoutSeconds` configure the typed
-client in `Program.cs`. The Python app is **not** a compose service — it needs credentials and is
-started by hand — so the route answers 504 until `uvicorn app.main:app --port 5300` is running in
-`Ai/api/`; `compose.override.yaml` points the containerised API at the host for that.
+`Ai:Model` (`claude-haiku-4-5` by default), `Ai:MaxTokens` and `Ai:TimeoutSeconds` configure the
+decomposition call in `Program.cs`. **`Ai:ApiKey` is not in `appsettings.json`** and is meant to
+stay unset when the API runs on the host: left alone, the SDK resolves `ANTHROPIC_API_KEY` or an
+`ant auth login` profile itself. Compose has no profile to resolve, so `compose.override.yaml`
+passes `Ai__ApiKey` from the repository-root `.env`; without it the route answers 502.
 
 `Voyage:Model`, `Voyage:TimeoutSeconds` and `Matching:MinSimilarity` / `Matching:MaxMatches` are
 the other knobs. **A failing embedding fails the whole route** rather than answering with no

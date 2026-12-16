@@ -19,9 +19,9 @@
 | `Ids.cs` | keeps the id the SPA sent, or mints one in the same shape |
 
 `DecomposeService` is the first service that calls something outside the solution. It does so
-through `IDecomposeClient`, a `Core` interface implemented in `Integration` — the same arrangement
-as the repositories, so this project still references only `Core` and `Dal`. See
-[`Integration/AGENTS.md`](../Integration/AGENTS.md).
+through `IDecomposeClient`, a `Core` interface implemented in `Ai` — the same arrangement as the
+repositories, so this project still references only `Core` and `Dal`, and carries no model SDK.
+See [`Ai/AGENTS.md`](../Ai/AGENTS.md).
 
 The validators check the **shape** of a `jsonb` payload (an object of objects of finite numbers, a
 non-empty list of steps), not anatomy: the SPA already clamps every channel against the joint limits in

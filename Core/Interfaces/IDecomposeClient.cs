@@ -3,8 +3,8 @@ using Core.Dtos;
 namespace Core.Interfaces;
 
 /// <summary>
-/// The decomposition route of the Python app of <c>Ai/</c>, seen from the backend. Implemented in
-/// <c>Integration</c>, which is the only tier that knows it is reached over HTTP.
+/// The decomposition, seen from the backend. Implemented in <c>Ai</c>, which is the only project
+/// that knows a model is called at all — the prompt, the schema and the SDK stay there.
 ///
 /// Failures leave as <see cref="Exceptions.UpstreamException"/>; an implementation never answers
 /// with an empty decomposition to mean "it did not work".

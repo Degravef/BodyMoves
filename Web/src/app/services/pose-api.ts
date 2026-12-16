@@ -77,7 +77,7 @@ export class PoseApi {
    * POST {apiBaseUrl}/decompose — the first step of pose generation: the text the user typed,
    * split into per-part descriptions and whole-body constraints.
    *
-   * The model call happens in the Python app of `Ai/`; the .NET API is its front door, so the SPA
+   * The model call happens in `Ai/`, inside the .NET API; the API is its front door, so the SPA
    * talks to one host and the credentials stay backend-side.
    */
   decompose(body: DescriptionRequest): Promise<Decomposition> {
