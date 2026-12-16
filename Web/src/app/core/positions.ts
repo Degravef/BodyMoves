@@ -104,7 +104,26 @@ export const partJointNames = (part: Part, side: string | null) =>
   partBaseNames(part).map((b) => (SIDED[part] ? `${b}_${side}` : b));
 
 const limitsOf = (part: Part) =>
-  new Map(defsOf(part).map((d) => [baseOf(d.name), new Map(d.dof.map((c) => [c.channel, c]))]));
+  new Map(
+    defsOf(part).map((d) => [
+      baseOf(d.name),
+      new Map<string, ChannelDef>(d.dof.map((c) => [c.channel, c])),
+    ]),
+  );
+
+/**
+ * What a channel used to be called, before every joint settled on flex / abd / twist. A file
+ * exported by an older build still spells them this way, so an import renames them rather than
+ * rejecting the entry — the rotation is the same one, only the name changed.
+ */
+const LEGACY_CHANNELS: Record<string, string> = {
+  bend: 'abd',
+  dev: 'abd',
+  inv: 'abd',
+  spread: 'abd',
+  elev: 'abd',
+  protract: 'twist',
+};
 
 /* --------------------------------------------------------------- capture / apply */
 
@@ -255,7 +274,10 @@ function uniqueName(list: { name: string }[], wanted: string): string {
 }
 
 /** Collapsed and capped, but newlines survive: a description is prose, not a label. */
-const cleanDescription = (text: unknown) => String(text ?? '').trim().slice(0, MAX_DESCRIPTION);
+const cleanDescription = (text: unknown) =>
+  String(text ?? '')
+    .trim()
+    .slice(0, MAX_DESCRIPTION);
 
 const cleanName = (name: unknown) =>
   String(name ?? '')
@@ -425,8 +447,11 @@ export function validateLibrary(
             continue;
           }
           const out: ChannelValues = {};
-          for (const [ch, v] of Object.entries(channels)) {
-            const c = jl.get(ch) as ChannelDef | undefined;
+          for (const [raw, v] of Object.entries(channels)) {
+            const ch = jl.has(raw) ? raw : (LEGACY_CHANNELS[raw] ?? raw);
+            if (ch !== raw)
+              localWarnings.push(`${at}.joints.${joint}.${raw}: read as "${ch}", its name today`);
+            const c = jl.get(ch);
             if (!c)
               problems.push(
                 `${at}.joints.${joint}.${ch}: unknown channel (valid: ${[...jl.keys()].join(', ')})`,
@@ -470,7 +495,7 @@ export function validateLibrary(
     const limitsAll = new Map(
       JOINT_DEFS.filter((d) => d.kind === 'joint').map((d) => [
         d.name,
-        new Map(d.dof.map((c) => [c.channel, c])),
+        new Map<string, ChannelDef>(d.dof.map((c) => [c.channel, c])),
       ]),
     );
     const ROOT_LIMITS: Record<string, [number, number]> = {
@@ -509,7 +534,10 @@ export function validateLibrary(
           continue;
         }
         const out: ChannelValues = {};
-        for (const [ch, v] of Object.entries(channels)) {
+        for (const [raw, v] of Object.entries(channels)) {
+          const ch = jl.has(raw) ? raw : (LEGACY_CHANNELS[raw] ?? raw);
+          if (ch !== raw)
+            localWarnings.push(`${at}.joints.${joint}.${raw}: read as "${ch}", its name today`);
           const c = jl.get(ch);
           if (!c)
             problems.push(

@@ -12,9 +12,26 @@ using Ai.Decompose;
 using Ai.Voyage;
 using Anthropic;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration.Json;
 using System.Net.Http.Headers;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ---- The joint table: for every joint, what flex / abd / twist turn about, which way is positive,
+// and how far they go. It is a file of its own rather than 200 lines inside appsettings.json, and it
+// is inserted FIRST — at the bottom of the configuration chain — so appsettings.json,
+// appsettings.Development.json, user-secrets and Joints__… in the environment all override it:
+//
+//     Joints__knee_L__flex__max=120 dotnet run --project Api/Api.csproj
+//
+// One entry per centre or LEFT joint; the SPA mirrors the right side, so a limit is written once.
+builder.Configuration.Sources.Insert(0, new JsonConfigurationSource
+{
+    Path = "joints.json",
+    Optional = false,
+    ReloadOnChange = true,
+    FileProvider = builder.Environment.ContentRootFileProvider,
+});
 
 // ---- Dal: the Postgres database (see compose.yaml for the container it points at)
 // UseVector is what teaches Npgsql the pgvector types behind the embedding column of positions;
@@ -101,6 +118,12 @@ builder.Services
        .AddTypedClient<IEmbeddingClient>(http => new VoyageClient(
            http,
            builder.Configuration["Voyage:Model"] ?? Embeddings.DefaultModel));
+
+// ---- The joint table, bound once and handed to GET /api/joints. A singleton rather than
+// IOptions: it is read on every start-up of the SPA and never changes within a process.
+builder.Services.AddSingleton<IReadOnlyDictionary<string, JointOptions>>(
+    builder.Configuration.GetSection("Joints").Get<Dictionary<string, JointOptions>>()
+    ?? new Dictionary<string, JointOptions>());
 
 // ---- Api
 builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>());

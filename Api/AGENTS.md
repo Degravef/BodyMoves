@@ -5,6 +5,7 @@ The backend is a **3-tier + Core** solution: `Api → Bll → Dal → Core`, one
 - @docs/tiers.md — the four projects of the chain, `Ai/` beside them, and the one-way dependency direction
 - @docs/auth.md — ASP.NET Core Identity, and where `ApplicationUser` lives
 - @docs/adding-tiers.md — how the tier projects were created and where their rules now live
+- @docs/joint-limits.md — `Api/joints.json`: what each joint's flex / abd / twist turn about, which way, and how far
 
 Each tier's own rules live next to it: [`Core/AGENTS.md`](../Core/AGENTS.md) (no packages, ever),
 [`Dal/AGENTS.md`](../Dal/AGENTS.md) (EF Core, fluent mapping, migrations) and
@@ -20,9 +21,13 @@ The `WeatherForecast` scaffold from `dotnet new webapi` is gone. What is there n
 
 | Folder | Holds |
 | --- | --- |
-| `Controllers/` | `PositionsController` (CRUD plus `POST /api/positions/reembed`), `PosesController`, `MovesController` (CRUD under `/api/…`), `LibraryController` (`GET /api/library` — the three lists in one document, which is what the SPA loads on start-up) and `DecomposeController` (`POST /api/decompose`) |
+| `Controllers/` | `PositionsController` (CRUD plus `POST /api/positions/reembed`), `PosesController`, `MovesController` (CRUD under `/api/…`), `LibraryController` (`GET /api/library` — the three lists in one document, which is what the SPA loads on start-up), `DecomposeController` (`POST /api/decompose`) and `JointsController` (`GET /api/joints` — the joint table, which the SPA reads before it bootstraps) |
 | `Filters/` | `ValidationFilter` — runs the `Bll` validator for every bound argument that has one, so an action is only entered with a valid body |
 | `Handlers/` | `DomainExceptionHandler` — `NotFoundException` → 404, `ConflictException` → 409, `ReadOnlyEntryException` → 403, `UpstreamException` → the status it carries (429 / 502 / 504), in one place |
+
+`joints.json` sits next to `appsettings.json` and is the one other configuration file: the joint
+table, inserted at the bottom of the configuration chain so everything above can override it. See
+[`docs/joint-limits.md`](docs/joint-limits.md).
 
 Routes live under `/api` because `Web/src/environments/environment.ts` points there; `ng serve` reaches
 them through `Web/proxy.conf.json`, so the API needs no CORS policy.

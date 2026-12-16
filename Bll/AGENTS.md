@@ -24,7 +24,7 @@ repositories, so this project still references only `Core` and `Dal`, and carrie
 See [`Ai/AGENTS.md`](../Ai/AGENTS.md).
 
 The validators check the **shape** of a `jsonb` payload (an object of objects of finite numbers, a
-non-empty list of steps), not anatomy: the SPA already clamps every channel against the joint limits in
-`Web/src/app/core/joint-defs.ts`, and duplicating that table here would mean two copies to keep in step.
+non-empty list of steps), not anatomy: the SPA already clamps every channel against the joint limits it
+read from `GET /api/joints`, and clamping again here would mean two places deciding what is anatomical.
 The one rule that needs the database — a move whose step names a saved pose that must exist — is in
 `SaveMoveValidator` via an injected `IPoseRepository`, not in a controller.

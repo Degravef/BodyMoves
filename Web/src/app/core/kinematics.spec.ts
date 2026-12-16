@@ -211,7 +211,7 @@ add(
 );
 add(
   'pelvis',
-  'bend',
+  'abd',
   pos('neck'),
   'neck',
   X,
@@ -220,7 +220,7 @@ add(
 );
 for (const j of ['spine', 'chest']) {
   add(j, 'flex', pos('neck'), 'neck', Z, 'bends the chest FORWARD (+Z)', 'bends it BACK (-Z)');
-  add(j, 'bend', pos('neck'), 'neck', X, 'leans LEFT (+X)', 'leans RIGHT (-X)');
+  add(j, 'abd', pos('neck'), 'neck', X, 'leans LEFT (+X)', 'leans RIGHT (-X)');
   add(
     j,
     'twist',
@@ -235,7 +235,7 @@ for (const j of ['neck', 'head']) {
   add(j, 'flex', skull, 'skull centre', Z, 'nods FORWARD (+Z)', 'tilts BACK (-Z)');
   add(
     j,
-    'bend',
+    'abd',
     skull,
     'skull centre',
     X,
@@ -256,7 +256,7 @@ for (const j of ['neck', 'head']) {
 // ---- arm
 add(
   'clavicle',
-  'elev',
+  'abd',
   pos('shoulder'),
   'shoulder joint',
   Y,
@@ -265,7 +265,7 @@ add(
 );
 add(
   'clavicle',
-  'protract',
+  'twist',
   pos('shoulder'),
   'shoulder joint',
   Z,
@@ -330,7 +330,7 @@ add(
 );
 add(
   'wrist',
-  'dev',
+  'abd',
   pos('middle_mcp'),
   'middle knuckle',
   Z,
@@ -404,7 +404,7 @@ add(
 );
 add(
   'ankle',
-  'inv',
+  'abd',
   pos('heel'),
   'heel (a point below the ankle)',
   NX,
@@ -440,7 +440,7 @@ for (const [t, spreadDir, spreadText] of [
   );
   add(
     `${t}_mtp`,
-    'spread',
+    'abd',
     pos(`${t}_tip`),
     `${t} tip`,
     spreadDir,
@@ -491,7 +491,7 @@ for (const f of FINGER_IDS) {
 }
 add(
   'index_mcp',
-  'spread',
+  'abd',
   pos('index_tip'),
   'index fingertip',
   Z,
@@ -500,7 +500,7 @@ add(
 );
 add(
   'ring_mcp',
-  'spread',
+  'abd',
   pos('ring_tip'),
   'ring fingertip',
   NZ,
@@ -509,7 +509,7 @@ add(
 );
 add(
   'pinky_mcp',
-  'spread',
+  'abd',
   pos('pinky_tip'),
   'pinky fingertip',
   NZ,
@@ -527,7 +527,7 @@ add(
 );
 add(
   'thumb_cmc',
-  'spread',
+  'abd',
   pos('thumb_tip'),
   'thumb tip',
   Z,
@@ -619,7 +619,7 @@ describe('anatomy: every channel moves the limb the way its label says', () => {
   it('the table covers every channel of every articulated joint (both sides)', () => {
     // The middle finger is the reference axis of the hand: "spread" has no outward direction for it,
     // so it is judged by the uniform-spread test in 'anatomy: exact poses' instead.
-    const EXEMPT = new Set(['middle_mcp_L.spread', 'middle_mcp_R.spread']);
+    const EXEMPT = new Set(['middle_mcp_L.abd', 'middle_mcp_R.abd']);
     const missing = [];
     for (const def of ARTICULATED) {
       for (const d of def.dof) {
@@ -758,9 +758,9 @@ describe('anatomy: exact poses', () => {
   it('uniform finger spread (+) fans the hand: the span from index tip to pinky tip widens', () => {
     // The middle finger's channel is "lean toward index (+)" and ring/pinky share one angle,
     // so not EVERY adjacent gap grows; the overall fan does.
-    const span = (spread) => {
+    const span = (abd) => {
       const joints = {};
-      for (const f of FINGER_IDS) joints[`${f}_mcp_L`] = { spread };
+      for (const f of FINGER_IDS) joints[`${f}_mcp_L`] = { abd };
       sb.setPose({ joints });
       return sb.worldPosition('index_tip_L').distanceTo(sb.worldPosition('pinky_tip_L'));
     };
@@ -1434,17 +1434,17 @@ describe('(5) channel composition order (jointDefs.js header: dof is outermost-f
       const d = (ch) => JOINT_BY_NAME.get(j).dof.find((c) => c.channel === ch);
       for (let i = 0; i < 10; i++) {
         const f = d('flex').min + r() * (d('flex').max - d('flex').min);
-        const b = d('bend').min + r() * (d('bend').max - d('bend').min);
-        sb.setPose({ joints: { [j]: { flex: f, bend: b, twist: 0 } } });
+        const b = d('abd').min + r() * (d('abd').max - d('abd').min);
+        sb.setPose({ joints: { [j]: { flex: f, abd: b, twist: 0 } } });
         const p0 = sb.worldPosition(child);
-        sb.setPose({ joints: { [j]: { flex: f, bend: b, twist: d('twist').max } } });
+        sb.setPose({ joints: { [j]: { flex: f, abd: b, twist: d('twist').max } } });
         assertClose(sb.worldPosition(child), p0, 1e-9, `${j} twist moved ${child}`);
       }
     }
     // head has no child joint: its skull centre lies on the twist axis
-    sb.setPose({ joints: { head: { flex: 20, bend: 10, twist: 0 } } });
+    sb.setPose({ joints: { head: { flex: 20, abd: 10, twist: 0 } } });
     const s0 = skull(sb);
-    sb.setPose({ joints: { head: { flex: 20, bend: 10, twist: 50 } } });
+    sb.setPose({ joints: { head: { flex: 20, abd: 10, twist: 50 } } });
     assertClose(skull(sb), s0, 1e-9, 'head twist moved the skull centre');
   });
 
@@ -1452,7 +1452,7 @@ describe('(5) channel composition order (jointDefs.js header: dof is outermost-f
     const r = rng(17);
     for (let i = 0; i < 15; i++) {
       const joints = {
-        pelvis: { flex: (r() - 0.5) * 100, bend: (r() - 0.5) * 70, twist: 0 },
+        pelvis: { flex: (r() - 0.5) * 100, abd: (r() - 0.5) * 70, twist: 0 },
         hip_L: { flex: 40 },
         shoulder_R: { abd: 60 },
       };

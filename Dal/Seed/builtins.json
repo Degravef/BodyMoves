@@ -8,7 +8,7 @@
       "joints": {
         "index_mcp": {
           "flex": 14,
-          "spread": 0
+          "abd": 0
         },
         "index_pip": {
           "flex": 22
@@ -18,7 +18,7 @@
         },
         "middle_mcp": {
           "flex": 14,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip": {
           "flex": 22
@@ -28,7 +28,7 @@
         },
         "ring_mcp": {
           "flex": 14,
-          "spread": 0
+          "abd": 0
         },
         "ring_pip": {
           "flex": 22
@@ -38,7 +38,7 @@
         },
         "pinky_mcp": {
           "flex": 14,
-          "spread": 0
+          "abd": 0
         },
         "pinky_pip": {
           "flex": 22
@@ -65,7 +65,7 @@
       "joints": {
         "index_mcp": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "index_pip": {
           "flex": 100
@@ -75,7 +75,7 @@
         },
         "middle_mcp": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip": {
           "flex": 100
@@ -85,7 +85,7 @@
         },
         "ring_mcp": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "ring_pip": {
           "flex": 100
@@ -95,7 +95,7 @@
         },
         "pinky_mcp": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "pinky_pip": {
           "flex": 100
@@ -104,7 +104,7 @@
           "flex": 60
         },
         "thumb_cmc": {
-          "spread": -20,
+          "abd": -20,
           "flex": 20
         },
         "thumb_mcp": {
@@ -123,7 +123,7 @@
       "joints": {
         "index_mcp": {
           "flex": 0,
-          "spread": 12
+          "abd": 12
         },
         "index_pip": {
           "flex": 0
@@ -133,7 +133,7 @@
         },
         "middle_mcp": {
           "flex": 0,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip": {
           "flex": 0
@@ -143,7 +143,7 @@
         },
         "ring_mcp": {
           "flex": 0,
-          "spread": 10
+          "abd": 10
         },
         "ring_pip": {
           "flex": 0
@@ -153,7 +153,7 @@
         },
         "pinky_mcp": {
           "flex": 0,
-          "spread": 20
+          "abd": 20
         },
         "pinky_pip": {
           "flex": 0
@@ -162,7 +162,7 @@
           "flex": 0
         },
         "thumb_cmc": {
-          "spread": 45
+          "abd": 45
         },
         "thumb_mcp": {
           "flex": 0
@@ -180,7 +180,7 @@
       "joints": {
         "index_mcp": {
           "flex": 0,
-          "spread": -3
+          "abd": -3
         },
         "index_pip": {
           "flex": 0
@@ -190,7 +190,7 @@
         },
         "middle_mcp": {
           "flex": 0,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip": {
           "flex": 0
@@ -200,7 +200,7 @@
         },
         "ring_mcp": {
           "flex": 0,
-          "spread": -3
+          "abd": -3
         },
         "ring_pip": {
           "flex": 0
@@ -210,7 +210,7 @@
         },
         "pinky_mcp": {
           "flex": 0,
-          "spread": -3
+          "abd": -3
         },
         "pinky_pip": {
           "flex": 0
@@ -219,7 +219,7 @@
           "flex": 0
         },
         "thumb_cmc": {
-          "spread": -20
+          "abd": -20
         },
         "thumb_mcp": {
           "flex": 20
@@ -391,14 +391,14 @@
       "joints": {
         "bigtoe_mtp": {
           "flex": 40,
-          "spread": 0
+          "abd": 0
         },
         "bigtoe_ip": {
           "flex": 50
         },
         "toe2_mtp": {
           "flex": 40,
-          "spread": 0
+          "abd": 0
         },
         "toe2_pip": {
           "flex": 50
@@ -408,7 +408,7 @@
         },
         "toe3_mtp": {
           "flex": 40,
-          "spread": 0
+          "abd": 0
         },
         "toe3_pip": {
           "flex": 50
@@ -418,7 +418,7 @@
         },
         "toe4_mtp": {
           "flex": 40,
-          "spread": 0
+          "abd": 0
         },
         "toe4_pip": {
           "flex": 50
@@ -428,7 +428,7 @@
         },
         "toe5_mtp": {
           "flex": 40,
-          "spread": 0
+          "abd": 0
         },
         "toe5_pip": {
           "flex": 50
@@ -446,14 +446,14 @@
       "joints": {
         "bigtoe_mtp": {
           "flex": -50,
-          "spread": 0
+          "abd": 0
         },
         "bigtoe_ip": {
           "flex": 0
         },
         "toe2_mtp": {
           "flex": -50,
-          "spread": 0
+          "abd": 0
         },
         "toe2_pip": {
           "flex": 0
@@ -463,7 +463,7 @@
         },
         "toe3_mtp": {
           "flex": -50,
-          "spread": 0
+          "abd": 0
         },
         "toe3_pip": {
           "flex": 0
@@ -473,7 +473,7 @@
         },
         "toe4_mtp": {
           "flex": -50,
-          "spread": 0
+          "abd": 0
         },
         "toe4_pip": {
           "flex": 0
@@ -483,7 +483,7 @@
         },
         "toe5_mtp": {
           "flex": -50,
-          "spread": 0
+          "abd": 0
         },
         "toe5_pip": {
           "flex": 0
@@ -501,14 +501,14 @@
       "joints": {
         "bigtoe_mtp": {
           "flex": -10,
-          "spread": 15
+          "abd": 15
         },
         "bigtoe_ip": {
           "flex": 0
         },
         "toe2_mtp": {
           "flex": -10,
-          "spread": 8
+          "abd": 8
         },
         "toe2_pip": {
           "flex": 0
@@ -518,7 +518,7 @@
         },
         "toe3_mtp": {
           "flex": -10,
-          "spread": 6
+          "abd": 6
         },
         "toe3_pip": {
           "flex": 0
@@ -528,7 +528,7 @@
         },
         "toe4_mtp": {
           "flex": -10,
-          "spread": 10
+          "abd": 10
         },
         "toe4_pip": {
           "flex": 0
@@ -538,7 +538,7 @@
         },
         "toe5_mtp": {
           "flex": -10,
-          "spread": 18
+          "abd": 18
         },
         "toe5_pip": {
           "flex": 0
@@ -629,7 +629,7 @@
         },
         "index_mcp_L": {
           "flex": 14,
-          "spread": 0
+          "abd": 0
         },
         "index_pip_L": {
           "flex": 22
@@ -639,7 +639,7 @@
         },
         "middle_mcp_L": {
           "flex": 14,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip_L": {
           "flex": 22
@@ -649,7 +649,7 @@
         },
         "ring_mcp_L": {
           "flex": 14,
-          "spread": 0
+          "abd": 0
         },
         "ring_pip_L": {
           "flex": 22
@@ -659,7 +659,7 @@
         },
         "pinky_mcp_L": {
           "flex": 14,
-          "spread": 0
+          "abd": 0
         },
         "pinky_pip_L": {
           "flex": 22
@@ -678,7 +678,7 @@
         },
         "index_mcp_R": {
           "flex": 14,
-          "spread": 0
+          "abd": 0
         },
         "index_pip_R": {
           "flex": 22
@@ -688,7 +688,7 @@
         },
         "middle_mcp_R": {
           "flex": 14,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip_R": {
           "flex": 22
@@ -698,7 +698,7 @@
         },
         "ring_mcp_R": {
           "flex": 14,
-          "spread": 0
+          "abd": 0
         },
         "ring_pip_R": {
           "flex": 22
@@ -708,7 +708,7 @@
         },
         "pinky_mcp_R": {
           "flex": 14,
-          "spread": 0
+          "abd": 0
         },
         "pinky_pip_R": {
           "flex": 22
@@ -788,7 +788,7 @@
         },
         "index_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "index_pip_L": {
           "flex": 100
@@ -798,7 +798,7 @@
         },
         "middle_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip_L": {
           "flex": 100
@@ -808,7 +808,7 @@
         },
         "ring_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "ring_pip_L": {
           "flex": 100
@@ -818,7 +818,7 @@
         },
         "pinky_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "pinky_pip_L": {
           "flex": 100
@@ -827,7 +827,7 @@
           "flex": 60
         },
         "thumb_cmc_L": {
-          "spread": -20,
+          "abd": -20,
           "flex": 20
         },
         "thumb_mcp_L": {
@@ -838,7 +838,7 @@
         },
         "index_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "index_pip_R": {
           "flex": 100
@@ -848,7 +848,7 @@
         },
         "middle_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip_R": {
           "flex": 100
@@ -858,7 +858,7 @@
         },
         "ring_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "ring_pip_R": {
           "flex": 100
@@ -868,7 +868,7 @@
         },
         "pinky_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "pinky_pip_R": {
           "flex": 100
@@ -877,7 +877,7 @@
           "flex": 60
         },
         "thumb_cmc_R": {
-          "spread": -20,
+          "abd": -20,
           "flex": 20
         },
         "thumb_mcp_R": {
@@ -951,7 +951,7 @@
         },
         "index_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "index_pip_L": {
           "flex": 100
@@ -961,7 +961,7 @@
         },
         "middle_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip_L": {
           "flex": 100
@@ -971,7 +971,7 @@
         },
         "ring_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "ring_pip_L": {
           "flex": 100
@@ -981,7 +981,7 @@
         },
         "pinky_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "pinky_pip_L": {
           "flex": 100
@@ -990,7 +990,7 @@
           "flex": 60
         },
         "thumb_cmc_L": {
-          "spread": -20,
+          "abd": -20,
           "flex": 20
         },
         "thumb_mcp_L": {
@@ -1001,7 +1001,7 @@
         },
         "index_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "index_pip_R": {
           "flex": 100
@@ -1011,7 +1011,7 @@
         },
         "middle_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip_R": {
           "flex": 100
@@ -1021,7 +1021,7 @@
         },
         "ring_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "ring_pip_R": {
           "flex": 100
@@ -1031,7 +1031,7 @@
         },
         "pinky_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "pinky_pip_R": {
           "flex": 100
@@ -1040,7 +1040,7 @@
           "flex": 60
         },
         "thumb_cmc_R": {
-          "spread": -20,
+          "abd": -20,
           "flex": 20
         },
         "thumb_mcp_R": {
@@ -1108,7 +1108,7 @@
         },
         "index_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "index_pip_L": {
           "flex": 100
@@ -1118,7 +1118,7 @@
         },
         "middle_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip_L": {
           "flex": 100
@@ -1128,7 +1128,7 @@
         },
         "ring_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "ring_pip_L": {
           "flex": 100
@@ -1138,7 +1138,7 @@
         },
         "pinky_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "pinky_pip_L": {
           "flex": 100
@@ -1147,7 +1147,7 @@
           "flex": 60
         },
         "thumb_cmc_L": {
-          "spread": -20,
+          "abd": -20,
           "flex": 20
         },
         "thumb_mcp_L": {
@@ -1158,7 +1158,7 @@
         },
         "index_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "index_pip_R": {
           "flex": 100
@@ -1168,7 +1168,7 @@
         },
         "middle_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip_R": {
           "flex": 100
@@ -1178,7 +1178,7 @@
         },
         "ring_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "ring_pip_R": {
           "flex": 100
@@ -1188,7 +1188,7 @@
         },
         "pinky_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "pinky_pip_R": {
           "flex": 100
@@ -1197,7 +1197,7 @@
           "flex": 60
         },
         "thumb_cmc_R": {
-          "spread": -20,
+          "abd": -20,
           "flex": 20
         },
         "thumb_mcp_R": {
@@ -1262,7 +1262,7 @@
           "twist": -35
         },
         "wrist_L": {
-          "dev": 10
+          "abd": 10
         },
         "shoulder_R": {
           "flex": 30,
@@ -1274,7 +1274,7 @@
         },
         "index_mcp_L": {
           "flex": 0,
-          "spread": -3
+          "abd": -3
         },
         "index_pip_L": {
           "flex": 0
@@ -1284,7 +1284,7 @@
         },
         "middle_mcp_L": {
           "flex": 0,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip_L": {
           "flex": 0
@@ -1294,7 +1294,7 @@
         },
         "ring_mcp_L": {
           "flex": 0,
-          "spread": -3
+          "abd": -3
         },
         "ring_pip_L": {
           "flex": 0
@@ -1304,7 +1304,7 @@
         },
         "pinky_mcp_L": {
           "flex": 0,
-          "spread": -3
+          "abd": -3
         },
         "pinky_pip_L": {
           "flex": 0
@@ -1313,7 +1313,7 @@
           "flex": 0
         },
         "thumb_cmc_L": {
-          "spread": -20,
+          "abd": -20,
           "flex": 0
         },
         "thumb_mcp_L": {
@@ -1324,7 +1324,7 @@
         },
         "index_mcp_R": {
           "flex": 0,
-          "spread": -3
+          "abd": -3
         },
         "index_pip_R": {
           "flex": 0
@@ -1334,7 +1334,7 @@
         },
         "middle_mcp_R": {
           "flex": 0,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip_R": {
           "flex": 0
@@ -1344,7 +1344,7 @@
         },
         "ring_mcp_R": {
           "flex": 0,
-          "spread": -3
+          "abd": -3
         },
         "ring_pip_R": {
           "flex": 0
@@ -1354,7 +1354,7 @@
         },
         "pinky_mcp_R": {
           "flex": 0,
-          "spread": -3
+          "abd": -3
         },
         "pinky_pip_R": {
           "flex": 0
@@ -1363,7 +1363,7 @@
           "flex": 0
         },
         "thumb_cmc_R": {
-          "spread": -20,
+          "abd": -20,
           "flex": 0
         },
         "thumb_mcp_R": {
@@ -1397,7 +1397,7 @@
         },
         "index_mcp_L": {
           "flex": 0,
-          "spread": 12
+          "abd": 12
         },
         "index_pip_L": {
           "flex": 0
@@ -1407,7 +1407,7 @@
         },
         "middle_mcp_L": {
           "flex": 0,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip_L": {
           "flex": 0
@@ -1417,7 +1417,7 @@
         },
         "ring_mcp_L": {
           "flex": 0,
-          "spread": 10
+          "abd": 10
         },
         "ring_pip_L": {
           "flex": 0
@@ -1427,7 +1427,7 @@
         },
         "pinky_mcp_L": {
           "flex": 0,
-          "spread": 20
+          "abd": 20
         },
         "pinky_pip_L": {
           "flex": 0
@@ -1436,7 +1436,7 @@
           "flex": 0
         },
         "thumb_cmc_L": {
-          "spread": 45
+          "abd": 45
         },
         "thumb_mcp_L": {
           "flex": 0
@@ -1446,7 +1446,7 @@
         },
         "index_mcp_R": {
           "flex": 0,
-          "spread": 12
+          "abd": 12
         },
         "index_pip_R": {
           "flex": 0
@@ -1456,7 +1456,7 @@
         },
         "middle_mcp_R": {
           "flex": 0,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip_R": {
           "flex": 0
@@ -1466,7 +1466,7 @@
         },
         "ring_mcp_R": {
           "flex": 0,
-          "spread": 10
+          "abd": 10
         },
         "ring_pip_R": {
           "flex": 0
@@ -1476,7 +1476,7 @@
         },
         "pinky_mcp_R": {
           "flex": 0,
-          "spread": 20
+          "abd": 20
         },
         "pinky_pip_R": {
           "flex": 0
@@ -1485,7 +1485,7 @@
           "flex": 0
         },
         "thumb_cmc_R": {
-          "spread": 45
+          "abd": 45
         },
         "thumb_mcp_R": {
           "flex": 0
@@ -1509,12 +1509,12 @@
         },
         "spine": {
           "flex": -4,
-          "bend": 6,
+          "abd": 6,
           "twist": -8
         },
         "chest": {
           "flex": -4,
-          "bend": 8,
+          "abd": 8,
           "twist": -6
         },
         "neck": {
@@ -1560,7 +1560,7 @@
         },
         "index_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "index_pip_L": {
           "flex": 100
@@ -1570,7 +1570,7 @@
         },
         "middle_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip_L": {
           "flex": 100
@@ -1580,7 +1580,7 @@
         },
         "ring_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "ring_pip_L": {
           "flex": 100
@@ -1590,7 +1590,7 @@
         },
         "pinky_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "pinky_pip_L": {
           "flex": 100
@@ -1599,7 +1599,7 @@
           "flex": 60
         },
         "thumb_cmc_L": {
-          "spread": -20,
+          "abd": -20,
           "flex": 20
         },
         "thumb_mcp_L": {
@@ -1610,7 +1610,7 @@
         },
         "index_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "index_pip_R": {
           "flex": 100
@@ -1620,7 +1620,7 @@
         },
         "middle_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip_R": {
           "flex": 100
@@ -1630,7 +1630,7 @@
         },
         "ring_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "ring_pip_R": {
           "flex": 100
@@ -1640,7 +1640,7 @@
         },
         "pinky_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "pinky_pip_R": {
           "flex": 100
@@ -1649,7 +1649,7 @@
           "flex": 60
         },
         "thumb_cmc_R": {
-          "spread": -20,
+          "abd": -20,
           "flex": 20
         },
         "thumb_mcp_R": {
@@ -1674,12 +1674,12 @@
         },
         "spine": {
           "flex": -8,
-          "bend": 16,
+          "abd": 16,
           "twist": -10
         },
         "chest": {
           "flex": -8,
-          "bend": 18,
+          "abd": 18,
           "twist": -10
         },
         "neck": {
@@ -1725,7 +1725,7 @@
         },
         "index_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "index_pip_L": {
           "flex": 100
@@ -1735,7 +1735,7 @@
         },
         "middle_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip_L": {
           "flex": 100
@@ -1745,7 +1745,7 @@
         },
         "ring_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "ring_pip_L": {
           "flex": 100
@@ -1755,7 +1755,7 @@
         },
         "pinky_mcp_L": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "pinky_pip_L": {
           "flex": 100
@@ -1764,7 +1764,7 @@
           "flex": 60
         },
         "thumb_cmc_L": {
-          "spread": -20,
+          "abd": -20,
           "flex": 20
         },
         "thumb_mcp_L": {
@@ -1775,7 +1775,7 @@
         },
         "index_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "index_pip_R": {
           "flex": 100
@@ -1785,7 +1785,7 @@
         },
         "middle_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "middle_pip_R": {
           "flex": 100
@@ -1795,7 +1795,7 @@
         },
         "ring_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "ring_pip_R": {
           "flex": 100
@@ -1805,7 +1805,7 @@
         },
         "pinky_mcp_R": {
           "flex": 88,
-          "spread": 0
+          "abd": 0
         },
         "pinky_pip_R": {
           "flex": 100
@@ -1814,7 +1814,7 @@
           "flex": 60
         },
         "thumb_cmc_R": {
-          "spread": -20,
+          "abd": -20,
           "flex": 20
         },
         "thumb_mcp_R": {

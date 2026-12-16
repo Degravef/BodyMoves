@@ -21,6 +21,10 @@
       <Content Include="..\.dockerignore">
         <Link>.dockerignore</Link>
       </Content>
+      <!-- The joint table Program.cs layers under appsettings.json. Spelled out rather than left to
+           the Web SDK's globs, because the API reads it from the content root at run time: it has to
+           be next to Api.dll in the published output, not only in the project directory. -->
+      <Content Update="joints.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
 
     <ItemGroup>

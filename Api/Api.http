@@ -1,6 +1,12 @@
 @Api_HostAddress = http://localhost:5210
 
-GET {{Api_HostAddress}}/weatherforecast/
+### The whole library in one document — what the SPA loads on start-up.
+GET {{Api_HostAddress}}/api/library
+Accept: application/json
+
+### The joint table: flex / abd / twist per joint, with their axis, direction and limits.
+### Read before the SPA bootstraps. See Api/docs/joint-limits.md.
+GET {{Api_HostAddress}}/api/joints
 Accept: application/json
 
 ###

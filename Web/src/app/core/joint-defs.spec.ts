@@ -500,8 +500,8 @@ for (const { s, region } of SIDES) {
         def(`${f}_mcp_${s}`)
           .dof.map((c) => c.channel)
           .sort(),
-        ['flex', 'spread'],
-        'MCP: flex + spread',
+        ['abd', 'flex'],
+        'MCP: flex + abd',
       );
       assert.deepEqual(
         def(`${f}_pip_${s}`).dof.map((c) => c.channel),
@@ -1118,9 +1118,9 @@ for (const { s, k } of SIDES) {
   const medial = (v) => -k * v.x;
 
   test(`directions (${s} arm): clavicle, shoulder and elbow channels do what their labels say`, () => {
-    let v = moved({ [name('clavicle')]: { elev: 20 } }, name('shoulder'));
+    let v = moved({ [name('clavicle')]: { abd: 20 } }, name('shoulder'));
     assert.ok(v.y > 0.02, `clavicle elev +20 should shrug the shoulder UP, moved ${fmt(v)}`);
-    v = moved({ [name('clavicle')]: { protract: 15 } }, name('shoulder'));
+    v = moved({ [name('clavicle')]: { twist: 15 } }, name('shoulder'));
     assert.ok(
       v.z > 0.02,
       `clavicle protract +15 should bring the shoulder FORWARD (+Z), moved ${fmt(v)}`,
@@ -1188,12 +1188,12 @@ for (const { s, k } of SIDES) {
     v = moved({ [name('wrist')]: { flex: -40 } }, name('middle_tip'));
     assert.ok(medial(v) < -0.05, `wrist flex −40 should bend the hand back, tip moved ${fmt(v)}`);
     const thumbSide = Math.sign(restPos(name('thumb_cmc')).z - restPos(name('pinky_mcp')).z);
-    v = moved({ [name('wrist')]: { dev: 15 } }, name('middle_tip'));
+    v = moved({ [name('wrist')]: { abd: 15 } }, name('middle_tip'));
     assert.ok(
       Math.sign(v.z) === thumbSide && Math.abs(v.z) > 0.03,
       `wrist dev +15 should move the hand toward the thumb (z sign ${thumbSide}), tip moved ${fmt(v)}`,
     );
-    v = moved({ [name('wrist')]: { dev: -20 } }, name('middle_tip'));
+    v = moved({ [name('wrist')]: { abd: -20 } }, name('middle_tip'));
     assert.ok(
       Math.sign(v.z) === -thumbSide && Math.abs(v.z) > 0.03,
       `wrist dev −20 should move the hand toward the pinky, tip moved ${fmt(v)}`,
@@ -1239,7 +1239,7 @@ for (const { s, k } of SIDES) {
       v.y > 0.03,
       `ankle flex −20 ("toes up") should lift the toes, toe tip moved ${fmt(v)}`,
     );
-    v = moved({ [name('ankle')]: { inv: 20 } }, name('bigtoe_tip'));
+    v = moved({ [name('ankle')]: { abd: 20 } }, name('bigtoe_tip'));
     assert.ok(
       medial(v) > 0.015,
       `ankle inv +20 ("sole turns in") should turn the sole toward the midline, toe tip moved ${fmt(v)}`,
@@ -1267,31 +1267,31 @@ for (const { s, k } of SIDES) {
       }
     }
     // "apart": the index leaves the middle finger toward the thumb side (+Z), ring and pinky leave toward the back (−Z).
-    let v = moved({ [name('index_mcp')]: { spread: 15 } }, name('index_tip'));
+    let v = moved({ [name('index_mcp')]: { abd: 15 } }, name('index_tip'));
     assert.ok(
       v.z > 0.01,
       `index spread +15 should move the index finger away from the middle finger (forward), tip moved ${fmt(v)}`,
     );
-    v = moved({ [name('ring_mcp')]: { spread: 15 } }, name('ring_tip'));
+    v = moved({ [name('ring_mcp')]: { abd: 15 } }, name('ring_tip'));
     assert.ok(
       v.z < -0.01,
       `ring spread +15 should move the ring finger away from the middle finger (backward), tip moved ${fmt(v)}`,
     );
-    v = moved({ [name('pinky_mcp')]: { spread: 15 } }, name('pinky_tip'));
+    v = moved({ [name('pinky_mcp')]: { abd: 15 } }, name('pinky_tip'));
     assert.ok(
       v.z < -0.01,
       `pinky spread +15 should move the pinky away from the ring finger (backward), tip moved ${fmt(v)}`,
     );
     for (const f of FINGERS) {
-      const a = moved({ [name(`${f}_mcp`)]: { spread: 15 } }, name(`${f}_tip`));
-      const b = moved({ [name(`${f}_mcp`)]: { spread: -15 } }, name(`${f}_tip`));
+      const a = moved({ [name(`${f}_mcp`)]: { abd: 15 } }, name(`${f}_tip`));
+      const b = moved({ [name(`${f}_mcp`)]: { abd: -15 } }, name(`${f}_tip`));
       assert.ok(
         Math.abs(a.z + b.z) < 1e-9 && Math.abs(a.z) > 0.01,
         `${f} spread ±15 should be equal and opposite in z (${a.z.toFixed(4)} vs ${b.z.toFixed(4)})`,
       );
     }
 
-    v = moved({ [name('thumb_cmc')]: { spread: 30 } }, name('thumb_tip'));
+    v = moved({ [name('thumb_cmc')]: { abd: 30 } }, name('thumb_tip'));
     assert.ok(
       v.z > 0.02,
       `thumb spread +30 should move the thumb away from the index finger (forward), tip moved ${fmt(v)}`,
@@ -1325,7 +1325,7 @@ test("directions (trunk, neck, head): flex (+) leans forward, bend (+) leans to 
     a = axesOf({ [n]: { flex: -14 } }, n);
     if (!(a.up.z < -0.2))
       problems.push(`${n} flex −14 should tilt "up" backward, up axis is ${fmt(a.up)}`);
-    a = axesOf({ [n]: { bend: 20 } }, n);
+    a = axesOf({ [n]: { abd: 20 } }, n);
     if (!(a.up.x > 0.25))
       problems.push(
         `${n} bend +20 ("lean left") should tilt "up" toward +X, up axis is ${fmt(a.up)}`,
@@ -1406,10 +1406,10 @@ test('limits: shoulder, hip, wrist and ankle ranges are within human limits and 
     const wf = limit(`wrist_${s}`, 'flex');
     inRange(wf.max, 60, 90, `wrist_${s} palmar flexion`);
     inRange(-wf.min, 50, 85, `wrist_${s} extension`);
-    const wd = limit(`wrist_${s}`, 'dev');
+    const wd = limit(`wrist_${s}`, 'abd');
     assert.ok(
       wd.max > 0 && -wd.min > wd.max,
-      `wrist_${s}.dev: ulnar deviation (toward pinky, ${-wd.min}°) must exceed radial deviation (toward thumb, ${wd.max}°)`,
+      `wrist_${s}.abd: ulnar deviation (toward pinky, ${-wd.min}°) must exceed radial deviation (toward thumb, ${wd.max}°)`,
     );
     inRange(wd.max, 10, 30, `wrist_${s} radial deviation`);
     inRange(limit(`ankle_${s}`, 'flex').max, 30, 60, `ankle_${s} plantarflexion`);
@@ -1424,7 +1424,7 @@ test('limits: finger joints cannot curl past human range', () => {
       inRange(limit(`${f}_pip_${s}`, 'flex').max, 90, 120, `${f}_pip_${s} flexion`);
       inRange(limit(`${f}_dip_${s}`, 'flex').max, 60, 100, `${f}_dip_${s} flexion`);
       inRange(-limit(`${f}_pip_${s}`, 'flex').min, 0, 15, `${f}_pip_${s} hyperextension`);
-      inRange(limit(`${f}_mcp_${s}`, 'spread').max, 10, 30, `${f}_mcp_${s} spread`);
+      inRange(limit(`${f}_mcp_${s}`, 'abd').max, 10, 30, `${f}_mcp_${s} spread`);
     }
   }
 });
@@ -1437,8 +1437,8 @@ test('limits: head + neck can turn at most ~110° relative to the chest (a human
   );
   assert.ok(total('flex') <= 110, `neck + head flexion ±${total('flex')}° exceeds the human range`);
   assert.ok(
-    total('bend') <= 75,
-    `neck + head lateral bend ±${total('bend')}° exceeds the human range (~±45°)`,
+    total('abd') <= 75,
+    `neck + head lateral bend ±${total('abd')}° exceeds the human range (~±45°)`,
   );
 });
 
@@ -1446,7 +1446,7 @@ test('limits: spine + chest can twist at most ~70° each way between pelvis and 
   const twist = limit('spine', 'twist').max + limit('chest', 'twist').max;
   const flexF = limit('spine', 'flex').max + limit('chest', 'flex').max;
   const flexB = -(limit('spine', 'flex').min + limit('chest', 'flex').min);
-  const bend = limit('spine', 'bend').max + limit('chest', 'bend').max;
+  const bend = limit('spine', 'abd').max + limit('chest', 'abd').max;
   assert.ok(
     twist <= 70,
     `spine.twist ±${limit('spine', 'twist').max} + chest.twist ±${limit('chest', 'twist').max} = ±${twist}° of trunk rotation; real thoracolumbar rotation is ~±45°`,

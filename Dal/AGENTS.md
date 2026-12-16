@@ -43,6 +43,17 @@ written around the API. A move's steps reference a pose by id but are deliberate
 a step may name a built-in pose, which lives in the SPA and has no row — `SaveMoveValidator` checks the
 ones that do.
 
+### Channel names inside the `jsonb`
+
+Every joint has the same three channels — `flex`, `abd`, `twist` — because the whole skeleton is
+described by one configuration file now (`Api/joints.json`, see
+[`Api/docs/joint-limits.md`](../Api/docs/joint-limits.md)). The names joints used to carry in their
+own vocabulary are renamed onto it by the `RenameChannelsToFlexAbdTwist` migration: `bend`, `dev`,
+`inv`, `spread` and `elev` become `abd`, `protract` becomes `twist`. No rotation moves — only the
+key does — and `Down` puts each one back, keyed on the joint it belongs to. It rewrites the
+`builtin:` rows too: `SeedBuiltins` is applied and so still writes the old names, and this is what
+corrects them.
+
 `name` is the short label (60), `description` is prose about the position (500) and exists on
 `positions` only. The column was called `description` and held the name until the
 `RenameDescriptionToNameAndAddDescription` migration — which is a `RenameColumn`, not a drop and

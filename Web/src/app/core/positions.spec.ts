@@ -99,7 +99,7 @@ test('applying replaces the whole part: previous values of that part are reset f
   sb.setPose({ joints: { elbow_L: { flex: 90, twist: 40 }, wrist_L: { flex: 30 } } });
   applyPosition(sb, 'arm', 'L', { joints: { shoulder: { flex: 60 } } });
   assert.deepEqual(sb.values.get('elbow_L'), { flex: 0, twist: 0 });
-  assert.deepEqual(sb.values.get('wrist_L'), { flex: 0, dev: 0 });
+  assert.deepEqual(sb.values.get('wrist_L'), { flex: 0, abd: 0 });
   assert.equal(sb.values.get('shoulder_L').flex, 60);
 });
 
@@ -148,7 +148,7 @@ test('capture → reset → apply round-trips a hand-made position (to 0.1°)', 
     joints: {
       shoulder_R: { flex: 71.23, abd: -12.5 },
       elbow_R: { flex: 98, twist: -33.3 },
-      wrist_R: { dev: 7 },
+      wrist_R: { abd: 7 },
     },
   });
   const saved = capturePosition(sb, 'arm', 'R');
@@ -194,7 +194,7 @@ test('library: add / rename / remove keep names unique per part', () => {
 
 test('export → import round-trip preserves everything', () => {
   const lib = emptyLibrary();
-  addPosition(lib, 'hand', 'Claw', { index_mcp: { flex: 40, spread: 5 } });
+  addPosition(lib, 'hand', 'Claw', { index_mcp: { flex: 40, abd: 5 } });
   addPosition(lib, 'torso', 'Lean', { spine: { flex: 12 }, chest: { twist: -10 } });
   const r = parseLibrary(serialize(lib));
   assert.deepEqual([r.errors, r.warnings, r.fatal], [[], [], false]);
@@ -231,7 +231,7 @@ test('import skips only the broken positions, naming the exact path of each prob
       hand: [
         { name: 'Good', joints: { index_mcp: { flex: 80 } } },
         { name: 'Bad joint', joints: { elbow: { flex: 10 } } },
-        { name: 'Bad channel', joints: { index_mcp: { bend: 10 } } },
+        { name: 'Bad channel', joints: { index_mcp: { wiggle: 10 } } },
         { name: 'Bad value', joints: { index_mcp: { flex: '80' } } },
         { name: '', joints: {} },
         { name: 'No joints' },
@@ -253,7 +253,7 @@ test('import skips only the broken positions, naming the exact path of each prob
   );
   assert.match(
     text,
-    /positions\.hand\[2\]\.joints\.index_mcp\.bend: unknown channel \(valid: flex, spread\)/,
+    /positions\.hand\[2\]\.joints\.index_mcp\.wiggle: unknown channel \(valid: flex, abd\)/,
   );
   assert.match(
     text,
@@ -420,7 +420,7 @@ test('import validates whole poses with exact paths, clamps and root checks', ()
         joints: { elbow_R: { flex: 90 }, spine: { twist: 5 } },
       },
       { name: 'Side-less', joints: { elbow: { flex: 10 } } },
-      { name: 'Bad channel', joints: { knee_L: { bend: 10 } } },
+      { name: 'Bad channel', joints: { knee_L: { abd: 10 } } },
       { name: 'Bad root', root: { y: 1, x: 'a' }, joints: {} },
       { name: 'Clamp me', root: { lift: -1, x: 50 }, joints: { knee_L: { flex: 300 } } },
       { name: '', joints: {} },
@@ -433,7 +433,8 @@ test('import validates whole poses with exact paths, clamps and root checks', ()
   );
   const text = r.errors.join('\n');
   assert.match(text, /poses\[1\]\.joints\.elbow: unknown joint \(names look like elbow_L/);
-  assert.match(text, /poses\[2\]\.joints\.knee_L\.bend: unknown channel \(valid: flex\)/);
+  // knee_L has flex and nothing else: its abd and twist are min = max = 0 in the joint table.
+  assert.match(text, /poses\[2\]\.joints\.knee_L\.abd: unknown channel \(valid: flex\)/);
   assert.match(text, /poses\[3\]\.root\.y: unknown \(use x, z, lift/);
   assert.match(text, /poses\[3\]\.root\.x: must be a finite number of metres \(found "a"\)/);
   assert.match(text, /poses\[5\]\.name: a non-empty text is required/);
@@ -472,7 +473,16 @@ const mfile = (moves, extra = {}) =>
   JSON.stringify({ format: FORMAT, version: 1, positions: {}, moves, ...extra });
 // A step names a pose by its row id. The ones that ship with the app are builtin:pose:*; a saved
 // pose keeps the user: id it was given, so only the short names get the prefix.
-const BUILTIN_KEYS = ['attention', 'guard', 'punch', 'kick', 'knife', 'open', 'chamber', 'roundhouse'];
+const BUILTIN_KEYS = [
+  'attention',
+  'guard',
+  'punch',
+  'kick',
+  'knife',
+  'open',
+  'chamber',
+  'roundhouse',
+];
 const step = (pose, duration = 0.5) => ({
   pose: BUILTIN_KEYS.includes(pose) ? `builtin:pose:${pose}` : pose,
   duration,

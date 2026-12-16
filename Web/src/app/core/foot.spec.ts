@@ -51,7 +51,7 @@ test('every foot has a heel, a midfoot (arch) and five toes with the right joint
 test('the old ankle → heel / ball / toe-tip landmarks are replaced by a proper foot, but the ankle keeps its channels', () => {
   assert.deepEqual(
     JOINT_BY_NAME.get('ankle_L').dof.map((d) => d.channel),
-    ['twist', 'flex', 'inv'],
+    ['twist', 'flex', 'abd'],
   );
   assert.deepEqual(
     JOINT_BY_NAME.get('midfoot_L').dof.map((d) => d.channel),
@@ -59,7 +59,7 @@ test('the old ankle → heel / ball / toe-tip landmarks are replaced by a proper
   );
   assert.deepEqual(
     JOINT_BY_NAME.get('bigtoe_mtp_L').dof.map((d) => d.channel),
-    ['flex', 'spread'],
+    ['flex', 'abd'],
   );
   assert.deepEqual(
     JOINT_BY_NAME.get('toe3_pip_L').dof.map((d) => d.channel),
@@ -153,8 +153,8 @@ test('toe channels move the toes the way the labels say', () => {
     }
     sb.setPose({ joints: { midfoot_L: { flex: 20 } } });
     assert.ok(P('toe3_tip_L').y < rest.toe3.y - 0.02, 'arch flex + sends the toes DOWN');
-    // spread: big toe leans medially (-X on the left foot), little toe laterally (+X)
-    sb.setPose({ joints: { bigtoe_mtp_L: { spread: 20 }, toe5_mtp_L: { spread: 20 } } });
+    // abd: big toe leans medially (-X on the left foot), little toe laterally (+X)
+    sb.setPose({ joints: { bigtoe_mtp_L: { abd: 20 }, toe5_mtp_L: { abd: 20 } } });
     assert.ok(P('bigtoe_tip_L').x < rest.bigtoe.x - 0.01, 'big toe spreads medially');
     assert.ok(P('toe5_tip_L').x > rest.toe5.x + 0.005, 'little toe spreads laterally');
   } finally {

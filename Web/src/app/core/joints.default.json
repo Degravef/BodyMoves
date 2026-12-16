@@ -1,0 +1,215 @@
+{
+  "pelvis": {
+    "order": ["twist","flex","abd"],
+    "flex":  { "axis": "x", "sign": 1, "min": -60, "max": 60, "label": "Tilt forward (+) / back (−)" },
+    "abd":   { "axis": "z", "sign": -1, "min": -45, "max": 45, "label": "Lean left (+) / right (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": -180, "max": 180, "label": "Turn left (+) / right (−)" }
+  },
+  "spine": {
+    "flex":  { "axis": "x", "sign": 1, "min": -15, "max": 35, "label": "Bend forward (+) / back (−)" },
+    "abd":   { "axis": "z", "sign": -1, "min": -30, "max": 30, "label": "Lean left (+) / right (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": -30, "max": 30, "label": "Turn left (+) / right (−)" }
+  },
+  "chest": {
+    "flex":  { "axis": "x", "sign": 1, "min": -15, "max": 25, "label": "Bend forward (+) / back (−)" },
+    "abd":   { "axis": "z", "sign": -1, "min": -25, "max": 25, "label": "Lean left (+) / right (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": -40, "max": 40, "label": "Turn left (+) / right (−)" }
+  },
+  "neck": {
+    "flex":  { "axis": "x", "sign": 1, "min": -45, "max": 45, "label": "Bend forward (+) / back (−)" },
+    "abd":   { "axis": "z", "sign": -1, "min": -35, "max": 35, "label": "Lean left (+) / right (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": -50, "max": 50, "label": "Turn left (+) / right (−)" }
+  },
+  "head": {
+    "flex":  { "axis": "x", "sign": 1, "min": -40, "max": 40, "label": "Bend forward (+) / back (−)" },
+    "abd":   { "axis": "z", "sign": -1, "min": -30, "max": 30, "label": "Lean left (+) / right (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": -40, "max": 40, "label": "Turn left (+) / right (−)" }
+  },
+  "clavicle_L": {
+    "flex":  { "axis": "x", "sign": 1, "min": 0, "max": 0, "label": "Curl (+) / extend (−)" },
+    "abd":   { "axis": "z", "sign": 1, "min": -15, "max": 30, "label": "Shrug up (+) / down (−)" },
+    "twist": { "axis": "y", "sign": -1, "min": -20, "max": 20, "label": "Shoulder forward (+) / back (−)" }
+  },
+  "shoulder_L": {
+    "flex":  { "axis": "x", "sign": -1, "min": -60, "max": 180, "label": "Arm forward (+) / back (−)" },
+    "abd":   { "axis": "z", "sign": 1, "min": -60, "max": 90, "label": "Arm out to the side (+) / across body (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": -90, "max": 90, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "elbow_L": {
+    "flex":  { "axis": "x", "sign": -1, "min": 0, "max": 150, "label": "Bend (+): forearm forward and up (0 = straight)" },
+    "abd":   { "axis": "z", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": -90, "max": 90, "label": "Forearm: palm turns up (+) / down (−)" }
+  },
+  "wrist_L": {
+    "flex":  { "axis": "z", "sign": -1, "min": -70, "max": 80, "label": "Hand toward palm (+) / back of hand (−)" },
+    "abd":   { "axis": "x", "sign": -1, "min": -30, "max": 20, "label": "Hand toward thumb (+) / pinky (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "hip_L": {
+    "flex":  { "axis": "x", "sign": -1, "min": -45, "max": 140, "label": "Thigh forward (+) / back (−)" },
+    "abd":   { "axis": "z", "sign": 1, "min": -30, "max": 90, "label": "Leg out to the side (+) / across (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": -60, "max": 60, "label": "Turn out (+) / in (−)" }
+  },
+  "knee_L": {
+    "flex":  { "axis": "x", "sign": 1, "min": 0, "max": 150, "label": "Bend (+): heel toward butt (0 = straight)" },
+    "abd":   { "axis": "z", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "ankle_L": {
+    "order": ["twist","flex","abd"],
+    "flex":  { "axis": "x", "sign": 1, "min": -30, "max": 50, "label": "Toes down (+) / up (−)" },
+    "abd":   { "axis": "z", "sign": -1, "min": -25, "max": 25, "label": "Sole turns in (+) / out (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": -60, "max": 60, "label": "Foot points out (+) / in (−)" }
+  },
+  "index_mcp_L": {
+    "flex":  { "axis": "z", "sign": -1, "min": -20, "max": 90, "label": "Curl toward palm (+) / extend (−)" },
+    "abd":   { "axis": "x", "sign": -1, "min": -20, "max": 20, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "index_pip_L": {
+    "flex":  { "axis": "z", "sign": -1, "min": -10, "max": 110, "label": "Curl (+) / extend (−)" },
+    "abd":   { "axis": "x", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "index_dip_L": {
+    "flex":  { "axis": "z", "sign": -1, "min": -10, "max": 90, "label": "Curl (+) / extend (−)" },
+    "abd":   { "axis": "x", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "middle_mcp_L": {
+    "flex":  { "axis": "z", "sign": -1, "min": -20, "max": 90, "label": "Curl toward palm (+) / extend (−)" },
+    "abd":   { "axis": "x", "sign": -1, "min": -20, "max": 20, "label": "Lean toward index (+) / toward ring (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "middle_pip_L": {
+    "flex":  { "axis": "z", "sign": -1, "min": -10, "max": 110, "label": "Curl (+) / extend (−)" },
+    "abd":   { "axis": "x", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "middle_dip_L": {
+    "flex":  { "axis": "z", "sign": -1, "min": -10, "max": 90, "label": "Curl (+) / extend (−)" },
+    "abd":   { "axis": "x", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "ring_mcp_L": {
+    "flex":  { "axis": "z", "sign": -1, "min": -20, "max": 90, "label": "Curl toward palm (+) / extend (−)" },
+    "abd":   { "axis": "x", "sign": 1, "min": -20, "max": 20, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "ring_pip_L": {
+    "flex":  { "axis": "z", "sign": -1, "min": -10, "max": 110, "label": "Curl (+) / extend (−)" },
+    "abd":   { "axis": "x", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "ring_dip_L": {
+    "flex":  { "axis": "z", "sign": -1, "min": -10, "max": 90, "label": "Curl (+) / extend (−)" },
+    "abd":   { "axis": "x", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "pinky_mcp_L": {
+    "flex":  { "axis": "z", "sign": -1, "min": -20, "max": 90, "label": "Curl toward palm (+) / extend (−)" },
+    "abd":   { "axis": "x", "sign": 1, "min": -20, "max": 20, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "pinky_pip_L": {
+    "flex":  { "axis": "z", "sign": -1, "min": -10, "max": 110, "label": "Curl (+) / extend (−)" },
+    "abd":   { "axis": "x", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "pinky_dip_L": {
+    "flex":  { "axis": "z", "sign": -1, "min": -10, "max": 90, "label": "Curl (+) / extend (−)" },
+    "abd":   { "axis": "x", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "thumb_cmc_L": {
+    "order": ["abd","flex","twist"],
+    "flex":  { "axis": "z", "sign": -1, "min": -20, "max": 60, "label": "Thumb across palm (+) / back (−)" },
+    "abd":   { "axis": "x", "sign": -1, "min": -20, "max": 60, "label": "Thumb away from hand (+) / toward it (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": -45, "max": 45, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "thumb_mcp_L": {
+    "flex":  { "axis": "z", "sign": -1, "min": -10, "max": 70, "label": "Curl (+) / extend (−)" },
+    "abd":   { "axis": "x", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "thumb_ip_L": {
+    "flex":  { "axis": "z", "sign": -1, "min": -10, "max": 80, "label": "Curl (+) / extend (−)" },
+    "abd":   { "axis": "x", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "midfoot_L": {
+    "flex":  { "axis": "x", "sign": 1, "min": -15, "max": 25, "label": "Arch: toes down (+) / up (−)" },
+    "abd":   { "axis": "z", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "bigtoe_mtp_L": {
+    "flex":  { "axis": "x", "sign": 1, "min": -70, "max": 40, "label": "Toes curl down (+) / up (−)" },
+    "abd":   { "axis": "y", "sign": -1, "min": -10, "max": 25, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "z", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "bigtoe_ip_L": {
+    "flex":  { "axis": "x", "sign": 1, "min": -20, "max": 70, "label": "Curl down (+) / up (−)" },
+    "abd":   { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "z", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "toe2_mtp_L": {
+    "flex":  { "axis": "x", "sign": 1, "min": -70, "max": 40, "label": "Toes curl down (+) / up (−)" },
+    "abd":   { "axis": "y", "sign": -1, "min": -10, "max": 25, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "z", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "toe2_pip_L": {
+    "flex":  { "axis": "x", "sign": 1, "min": -20, "max": 70, "label": "Curl down (+) / up (−)" },
+    "abd":   { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "z", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "toe2_dip_L": {
+    "flex":  { "axis": "x", "sign": 1, "min": -20, "max": 70, "label": "Curl down (+) / up (−)" },
+    "abd":   { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "z", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "toe3_mtp_L": {
+    "flex":  { "axis": "x", "sign": 1, "min": -70, "max": 40, "label": "Toes curl down (+) / up (−)" },
+    "abd":   { "axis": "y", "sign": 1, "min": -10, "max": 25, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "z", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "toe3_pip_L": {
+    "flex":  { "axis": "x", "sign": 1, "min": -20, "max": 70, "label": "Curl down (+) / up (−)" },
+    "abd":   { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "z", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "toe3_dip_L": {
+    "flex":  { "axis": "x", "sign": 1, "min": -20, "max": 70, "label": "Curl down (+) / up (−)" },
+    "abd":   { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "z", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "toe4_mtp_L": {
+    "flex":  { "axis": "x", "sign": 1, "min": -70, "max": 40, "label": "Toes curl down (+) / up (−)" },
+    "abd":   { "axis": "y", "sign": 1, "min": -10, "max": 25, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "z", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "toe4_pip_L": {
+    "flex":  { "axis": "x", "sign": 1, "min": -20, "max": 70, "label": "Curl down (+) / up (−)" },
+    "abd":   { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "z", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "toe4_dip_L": {
+    "flex":  { "axis": "x", "sign": 1, "min": -20, "max": 70, "label": "Curl down (+) / up (−)" },
+    "abd":   { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "z", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "toe5_mtp_L": {
+    "flex":  { "axis": "x", "sign": 1, "min": -70, "max": 40, "label": "Toes curl down (+) / up (−)" },
+    "abd":   { "axis": "y", "sign": 1, "min": -10, "max": 25, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "z", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "toe5_pip_L": {
+    "flex":  { "axis": "x", "sign": 1, "min": -20, "max": 70, "label": "Curl down (+) / up (−)" },
+    "abd":   { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "z", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  },
+  "toe5_dip_L": {
+    "flex":  { "axis": "x", "sign": 1, "min": -20, "max": 70, "label": "Curl down (+) / up (−)" },
+    "abd":   { "axis": "y", "sign": 1, "min": 0, "max": 0, "label": "Spread apart (+) / together (−)" },
+    "twist": { "axis": "z", "sign": 1, "min": 0, "max": 0, "label": "Rotate outward (+) / inward (−)" }
+  }
+}
